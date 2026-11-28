@@ -1,4 +1,4 @@
-/* MedBilling Logs - export password policy (v9d). Runs entirely on the device: no network calls, nothing stored.
+/* Medibrisa MedBilling Logs - export password policy (v9d). Runs entirely on the device: no network calls, nothing stored.
    check(pw, {personal}) -> {ok, reasons[], bits, label, level 0-4}. `personal` = strings that must not appear in the
    password (patient names, MRN/PHN). The app separately rejects a password equal to the app passcode. */
 (function (global) {

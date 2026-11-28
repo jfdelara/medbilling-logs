@@ -122,7 +122,7 @@ async function decrypt(page, env, pass) { return page.evaluate(async ([vb, p]) =
     const encs = (await window.Vault.loadAll()).map(e => e.id + ':' + (e.name || '') + ':' + (e.mrn || '')).sort();
     return JSON.stringify({ ls: Object.keys(ls).sort().map(k => [k, ls[k]]), encs, photos: (await window.Vault.photoIds()).length, audit: (await window.Vault.loadAudit()).length, rows: document.querySelectorAll('#todayList tbody tr[data-id]').length }); });
   const fD = path.join(OUT, 'logs-D.json'); await exportMine(D, P2, fD);
-  ok(await D.evaluate(() => window.__shareTitle) === 'MedBilling Logs: my data', 'c: share title is "MedBilling Logs: my data" (not favourites) ' + await D.evaluate(() => window.__shareTitle));
+  ok(await D.evaluate(() => window.__shareTitle) === 'Medibrisa MedBilling Logs: my data', 'c: share title is "Medibrisa MedBilling Logs: my data" (not favourites) ' + await D.evaluate(() => window.__shareTitle));
   await D.click('#tabs [data-tab=today]'); const before = await state(D);
   const failRep = async (label, arm) => {
     await openImport(D, fA, P1); await D.evaluate(arm);
@@ -154,7 +154,7 @@ async function decrypt(page, env, pass) { return page.evaluate(async ([vb, p]) =
   await errCase(bad('empty.json', ''), /no data/, 'empty file');
   await errCase(bad('wrong.json', JSON.stringify(Object.assign({}, e, { app: 'feedesk' }))), /Fee Desk/, 'wrong app');
   await errCase(bad('newer.json', JSON.stringify(Object.assign({}, e, { schemaVersion: 2 }))), /newer version/, 'newer schema');
-  await errCase(bad('fdold.json', JSON.stringify({ app: 'MedBilling Fee Desk', kind: 'favourites', version: 6, favourites: [] })), /./, 'b: old Fee Desk file refused by Logs');
+  await errCase(bad('fdold.json', JSON.stringify({ app: 'Medibrisa Fee Desk', kind: 'favourites', version: 6, favourites: [] })), /./, 'b: old Fee Desk file refused by Logs');
   await errCase(bad('zero.json', JSON.stringify(Object.assign({}, e, { counts: { encounters: 0 } }))), /no data/, 'zero counts');
   // ---- banner
   for (const w of [390, 1280]) {

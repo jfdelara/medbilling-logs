@@ -1,4 +1,4 @@
-/* MedBilling Logs b11 - patient scan (camera → Name, Sex, ULI). Everything runs on the device: the native iOS plugin
+/* Medibrisa MedBilling Logs b11 - patient scan (camera → Name, Sex, ULI). Everything runs on the device: the native iOS plugin
    (MBScan, VisionKit DataScanner: on-device text + barcode recognition) when present, else the browser's own
    BarcodeDetector / TextDetector on a photo taken with the camera, else typing. No network call is made here, the photo is
    never saved (only an object URL in memory, revoked when the sheet closes) and nothing is written until the user confirms

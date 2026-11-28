@@ -1,4 +1,4 @@
-# MedBilling Logs v9q — full-width on computers (2026-10-08)
+# Medibrisa MedBilling Logs v9q — full-width on computers (2026-10-08)
 
 ## What changed (Logs v9q)
 - **Uses the whole window on a computer** (Owner, 10:54 PM, hospital office PC: Windows 11 / Edge, 1920 × 1080). With a mouse and a window of 1024 px or more, the app bar, time strip, tabs, Today toolbar and spreadsheet span the window with 14 px sides (was a centred column of 1100 / 1360 px). iPhone and iPad layouts are unchanged (same measurements as v9p at 402 × 874, 375 × 667, 820 × 1180).
@@ -11,7 +11,7 @@
 - Tests updated for the new desktop rule: `grid-v9f` (1280: wide content fits, no sideways scroll), `facility-v9o` (bigger text keeps codes readable), `modifiers-v9k` / `display-notes-v9i` desktop checks at 1920 × 1080, `endless-v9h` walks to row 32 (two-line headers at 1280).
 - Tests: new `wide-v9q` (all sizes above, empty and filled day, sticky header, alignment, compact numeric columns, growth of text columns, prose width, iPhone / iPad identical to v9p).
 
-# MedBilling Logs v9p — Face ID unlock by default; Undo / Redo on the day sheet; Same patient rows; plain-words totals; modifier cells link to Fee Desk (2026-10-07)
+# Medibrisa MedBilling Logs v9p — Face ID unlock by default; Undo / Redo on the day sheet; Same patient rows; plain-words totals; modifier cells link to Fee Desk (2026-10-07)
 
 ## Why
 Owner (Oct 7, 8:35 PM MT): make biometric unlock the default, prompting by itself, passcode as fallback. 8:44 PM: Undo / Redo on the Today grid, always reachable on iPhone. 9:01 PM: several encounters for the same patient in one tap, grouped, with an encounters · patients count.
@@ -25,7 +25,7 @@ Owner (Oct 7, 8:35 PM MT): make biometric unlock the default, prompting by itsel
 - Manual (easy unlock default, Undo and Redo, Same patient, plain-words totals, modifier ↗, keyboard, FAQ), version 9p; PDF regenerated. Service-worker cache `bl-v9p-2026-10-07`.
 - Tests: new `easy-default-v9p`, `undo-v9p`, `same-patient-v9p`, `totals-v9p`, `mod-pick-v9p` (real local Fee Desk v38, Chromium 1280×800 and 402×874 touch, WebKit 402×874); `easy-unlock` updated for the default offer.
 
-# MedBilling Logs v9o — Facility # and Functional centre; after-hours premium units (01–20) with official limits; AHCIP holidays; Today scroll fix (2026-10-07)
+# Medibrisa MedBilling Logs v9o — Facility # and Functional centre; after-hours premium units (01–20) with official limits; AHCIP holidays; Today scroll fix (2026-10-07)
 
 ## Why
 Owner (Oct 7, 5:48–6:36 PM MT): add Facility # and Functional centre before Fee code(s); track units for the after-hours time modifiers against the official limits with a pop-up (never blocking); include statutory-holiday modifiers and the AHCIP holiday list; a 01–20 unit picker per time modifier (1 unit = 15 min, 02 = 30 min); the Today footer must not take screen space; and (urgent, TestFlight build 7) on iPhone he could not scroll back up to rows 1–5.
@@ -40,7 +40,7 @@ Owner (Oct 7, 5:48–6:36 PM MT): add Facility # and Functional centre before Fe
 - Manual (Facility / Functional centre, After-hours premium units, holidays, scrolling, FAQ), version 9o; PDF regenerated. Service-worker cache `bl-v9o-2026-10-07`.
 - Tests: new `facility-v9o`, `premium-v9o`, `footer-v9o`, `scroll-v9o` (WebKit + Chromium touch, 402x874 / 375x667: row 18 → row 1, header pinned, endless rows, reload keeps data); `grid-v9f`, `modifiers-v9k` (column order, CSV unit columns), `perf-v9g` (endless growth via scroll past the footer) updated.
 
-# MedBilling Logs v9n — a single tapped ICD-9 is added, never replaces a Dx (2026-10-07)
+# Medibrisa MedBilling Logs v9n — a single tapped ICD-9 is added, never replaces a Dx (2026-10-07)
 
 ## Why
 Owner (Oct 7, 11:45 AM MT): make the single-tap ICD-9 return append like the multi-pick does.
@@ -52,7 +52,7 @@ Owner (Oct 7, 11:45 AM MT): make the single-tap ICD-9 return append like the mul
 - Manual (Pick in Fee Desk → Diagnostic codes), version 9n; PDF regenerated. Service-worker cache `bl-v9n-2026-10-07`.
 - Tests: `tests/pick-return-v9g.test.js` (where-it-went message; 3rd ICD-9 on a row whose 2 fee codes have Dx is added after them with Undo; Undo removes it; a duplicate is not added and the old Undo is gone).
 
-# MedBilling Logs v9m — up to 10 fee codes, 10 ICD-9 and 10 modifiers per pick; no Dx dropped (2026-10-07)
+# Medibrisa MedBilling Logs v9m — up to 10 fee codes, 10 ICD-9 and 10 modifiers per pick; no Dx dropped (2026-10-07)
 
 ## Why
 Owner (Oct 7, 11:05 AM MT): raise the multi-pick limit to 10 codes at a time, and make sure Logs doesn't drop codes.
@@ -64,7 +64,7 @@ Owner (Oct 7, 11:05 AM MT): raise the multi-pick limit to 10 codes at a time, an
 - Manual: "Several codes at once" (10 each, Dx rule, tray counters), pick banner text, Dx single-pick wording, room for codes (200 characters, extra Dx), FAQ; version 9m; PDF regenerated. Service-worker cache `bl-v9m-2026-10-07`.
 - Tests: `tests/multipick-v9l.test.js` (pmax=10; C: an extra Dx is added after the existing one; malformed: 11 fee / 11 Dx / 11 modifiers rejected; 10 ICD-9 into a 2-fee-code row all kept, no clipping; I: 10 + 10 + 10 end to end through Fee Desk v37 at 1280 and 390); `tests/pick-return-v9g.test.js` (banner, pmax); mobile `scripts/pick-native-smoke.js` (pmax=10, 11 rejected, 10 of each via `mblogs://pick`).
 
-# MedBilling Logs v9l — several codes from Fee Desk in one pick: fee codes, ICD-9 and modifiers (2026-10-07)
+# Medibrisa MedBilling Logs v9l — several codes from Fee Desk in one pick: fee codes, ICD-9 and modifiers (2026-10-07)
 
 ## Why
 Owner (Oct 7, 9:58 AM MT): "We can have them click up to three billing codes, ICD-9 codes and/or complex modifier codes to link." Fee Desk v36 lets the user collect up to 3 fee codes, 3 ICD-9 codes and 3 modifiers in pick mode and send them together; Logs fills the row the pick started from.
@@ -87,7 +87,7 @@ Owner (Oct 7, 9:58 AM MT): "We can have them click up to three billing codes, IC
 - Manual: new "Several codes at once: fee codes, ICD-9 and modifiers (v9l)", pick banner text, modifier bullet, FAQ "Can I bring back several codes at once, with modifiers?"; version 9l; PDF regenerated. Service-worker cache `bl-v9l-2026-10-07`.
 - Tests: new `tests/multipick-v9l.test.js` (end to end with the real Fee Desk v36 at 1280 + 390 touch: `pv=2` sent, ＋ from search / ICD-9 / modifiers → one Send fills Fee / Dx / Mod 1, a linked favourite's set (Dx beside its fee code, Modifier code 2 for the 2nd fee code), merge without duplicates, Dx never overwritten and reported, Undo, single tap still one code, modifier-only send, locked vault → applied after unlock, forged / replayed / malformed v2 links ignored, old single-code link still works, persistence after lock/unlock); `scripts/pick-native-smoke.js` in the mobile project for the app path; `tests/pick-return-v9g.test.js` updated for the new banner and `pv=2`.
 
-# MedBilling Logs v9k — Modifier code 1 / 2 columns; wider, taller code cells (2026-10-07)
+# Medibrisa MedBilling Logs v9k — Modifier code 1 / 2 columns; wider, taller code cells (2026-10-07)
 
 ## Why
 Owner (Oct 7, 8:45 AM MT): "we need an extra two columns called modifier codes 1 and 2. The columns have to be a bit wider for the billing codes and the ICD-9 as well as the new columns for the modifier codes, as sometimes we have many of them to enter for one single patient and it gets tricky trying to add them when the column or the cell is narrow or shallow."
@@ -103,7 +103,7 @@ Owner (Oct 7, 8:45 AM MT): "we need an extra two columns called modifier codes 1
 - Manual: section 4 column list, new "Modifier codes and roomy code cells (v9k)", column widths, section 5 edit form / summary; version 9k; PDF regenerated. Service-worker cache `bl-v9k-2026-10-07`.
 - Tests: new `tests/modifiers-v9k.test.js` (1280 + 390 touch: order and headers, old entries load, ≥15-character room at 13 and 20 px, explicit px widths, Tab / Next order, 2-line focused editor, normalisation, wrap + row growth without clipping, totals unchanged, lock/unlock persistence, History, details + edit form, audit diff, CSV/Excel/PDF/Word encrypted exports, encrypted backup export → import into a fresh vault with another passcode). grid-v9f (Tab order + long modifier values) and encrypted-export (modifier values typed) updated.
 
-# MedBilling Logs v9j — Billing notes column visible and tappable on iPhone (2026-10-06)
+# Medibrisa MedBilling Logs v9j — Billing notes column visible and tappable on iPhone (2026-10-06)
 
 ## Why
 Owner on TestFlight build 5 (v9i): after Fee code(s) and Dx (ICD-9) there was only a skinny unnamed "⋯" column; he could not type comments there, and its width did not match the other cells. On the desktop web the notes column worked.
@@ -117,7 +117,7 @@ That skinny column is the row-actions (⋯) column; the **Billing notes** column
 - Manual: section 4 explains Billing notes vs the ⋯ row menu; version 9j; PDF regenerated. Service-worker cache `bl-v9j-2026-10-06`.
 - Tests: `tests/display-notes-v9i.test.js` checks the notes column and table have explicit px widths, that notes ≥ Dx and ≥ 22 ch at 390 (11 and 20 px text), and that tapping it at 390 opens the editor and saves.
 
-# MedBilling Logs v9i — Nothing pinned, text size and font, notes editor, readable phone cells (2026-10-06)
+# Medibrisa MedBilling Logs v9i — Nothing pinned, text size and font, notes editor, readable phone cells (2026-10-06)
 
 ## Why
 Owner tested TestFlight build 4 (v9h) on his iPhone: the pinned Patient column took too much room, the letters were too big, the notes cell was too small, and the cells were too narrow and hard to see.
@@ -132,7 +132,7 @@ Owner tested TestFlight build 4 (v9h) on his iPhone: the pinned Patient column t
 - Manual: section 4 (nothing pinned, Billing notes editor, Settings → Display), section 5 Billing notes; version 9i; PDF regenerated. Service-worker cache `bl-v9i-2026-10-06`.
 - Tests: new `tests/display-notes-v9i.test.js` (390 touch + 1280: no sticky columns, horizontal scroll, slider steps/persistence/reload, font picker persistence, min widths, row height, zebra/active highlight, name bubble, notes editor open/Done/Cancel/Esc/Tab/multi-line on sheet and popover, saved after lock/unlock); grid-v9f, endless-v9h and perf-v9g updated for the notes editor. All 7 suites pass.
 
-# MedBilling Logs v9h — Endless rows (2026-10-06)
+# Medibrisa MedBilling Logs v9h — Endless rows (2026-10-06)
 
 ## Why
 Owner: "the rows end on 40, I need that to be endless and will add another 10 rows as you are 5 rows away from the end".
@@ -144,19 +144,19 @@ Owner: "the rows end on 40, I need that to be endless and will add another 10 ro
 - Manual: section 4 "Rows never run out", FAQ; version 9h. PDF regenerated. Service-worker cache `bl-v9h-2026-10-06`.
 - Tests: new `tests/endless-v9h.test.js` (1280 + 390 touch: Tab/Enter past row 36 → 50 rows, on past 100 and 150, Next bar, taps, scrolling grows, totals and entry count unchanged, typing in row 60 saves in place); `tests/perf-v9g.test.js` extended with the 455-row case. grid-v9f, encrypted-export, easy-unlock and pick-return-v9g still pass.
 
-# MedBilling Logs v9g — Pick a code in Fee Desk and it comes back to the cell; fast with 150 rows; calmer tabs (2026-10-06)
+# Medibrisa MedBilling Logs v9g — Pick a code in Fee Desk and it comes back to the cell; fast with 150 rows; calmer tabs (2026-10-06)
 
 ## What changed (Logs v9g)
-- **Pick and return:** ↗ / ⓘ in a Fee code(s) or Dx cell (also on an empty row, and in the row ⋯ menu) opens MedBilling Fee Desk in pick mode. Tapping a code there (search result, code page, price list, suggested ICD-9, ICD-9 search) returns to MedBilling Logs, writes it into the same row and column, saves, puts the cursor back in the cell and shows a toast ("03.03A added"). Fee codes are appended with ", " and never duplicated; Dx follows the one-Dx-per-fee-code rule (replaces the last Dx with Undo when there is no free place). Cancel returns without changes.
+- **Pick and return:** ↗ / ⓘ in a Fee code(s) or Dx cell (also on an empty row, and in the row ⋯ menu) opens Medibrisa Fee Desk in pick mode. Tapping a code there (search result, code page, price list, suggested ICD-9, ICD-9 search) returns to Medibrisa MedBilling Logs, writes it into the same row and column, saves, puts the cursor back in the cell and shows a toast ("03.03A added"). Fee codes are appended with ", " and never duplicated; Dx follows the one-Dx-per-fee-code rule (replaces the last Dx with Undo when there is no free place). Cancel returns without changes.
 - Replaces the v9f "shared local handoff" (it failed between Safari and the Home Screen app and in the native in-app browser).
-- Security: random 128-bit one-time token; code format checked; Fee Desk returns only to MedBilling Logs (same origin `/medbilling-logs/`) or `mblogs://pick`; parameters removed from the address bar; picks expire after 30 minutes; locked vault → code waits and is applied after unlock. Only the code and its kind travel, never patient data.
+- Security: random 128-bit one-time token; code format checked; Fee Desk returns only to Medibrisa MedBilling Logs (same origin `/medbilling-logs/`) or `mblogs://pick`; parameters removed from the address bar; picks expire after 30 minutes; locked vault → code waits and is applied after unlock. Only the code and its kind travel, never patient data.
 - Native app (not uploaded): `mblogs://pick` URL scheme + appUrlOpen/getLaunchUrl in `native/native.js`; Fee Desk opens in the in-app browser.
 - **Performance:** typing latency with 150 rows went from ~100 ms to ~16 ms per key (Chromium, headless): compositing layer for the focused cell, cached/incremental column fitting, batched wrap heights; saving no longer redraws the hidden History; History draws the latest ~300 rows at once and older days as you scroll.
 - **Tabs:** Today / History / Resources / Settings restyled (light bar with divider and shadow, icons, pill + underline for the active tab, 44 px+ targets, AA contrast).
 - Manual: section 4 (Codes), section 8 (Pick a code in Fee Desk), FAQ; version 9g. PDF regenerated.
 - Tests: `tests/pick-return-v9g.test.js` (1280 + 390 touch), `tests/perf-v9g.test.js`; grid-v9f, encrypted-export and easy-unlock still pass.
 
-# MedBilling Logs v9f — Spreadsheet moves only when you say so; columns fit their content; Nova Scotia codes withheld (2026-10-06)
+# Medibrisa MedBilling Logs v9f — Spreadsheet moves only when you say so; columns fit their content; Nova Scotia codes withheld (2026-10-06)
 
 ## Why
 Owner: "The row width need to adapt how much information I enter on any of the column... It jumped in the next column when I was not ready. It should only jump if i click the forward arrow, enter or tab. On the mobile, i need to press with my finger on the cell or next column to type or press enter." Then: the phone's return key must move to the next cell in every column, including notes. And: no Nova Scotia code data until permission arrives.
@@ -181,7 +181,7 @@ Owner: "The row width need to adapt how much information I enter on any of the c
 
 ---
 
-# MedBilling Logs v9e — Easy unlock: Face ID / Touch ID / fingerprint, passkey, quick PIN (2026-10-06)
+# Medibrisa MedBilling Logs v9e — Easy unlock: Face ID / Touch ID / fingerprint, passkey, quick PIN (2026-10-06)
 
 ## Why
 Owner: typing the login passcode every time is annoying; add easy unlock without weakening encryption at rest. Exports still need a typed password that differs from the passcode.
@@ -202,7 +202,7 @@ Owner: typing the login passcode every time is annoying; add easy unlock without
 
 ---
 
-# MedBilling Logs v9d — Encrypted exports by default, privacy notice, passphrase login (2026-10-06)
+# Medibrisa MedBilling Logs v9d — Encrypted exports by default, privacy notice, passphrase login (2026-10-06)
 
 ## Why
 Owner: "the export files from MedBilling Log should be encrypted, as it contains patient information. As a disclaimer, it should comply with laws of privacy and AHS or your Provincial privacy commissioner." Then: the export password must be user-chosen, strong, different from the app passcode and never stored; the login may be a numeric passcode or a passphrase.
@@ -220,7 +220,7 @@ Owner: "the export files from MedBilling Log should be encrypted, as it contains
 
 ---
 
-# MedBilling Logs v9c — Today is a real spreadsheet (2026-10-06)
+# Medibrisa MedBilling Logs v9c — Today is a real spreadsheet (2026-10-06)
 
 ## Why
 Owner rejected v9/v9b twice: Today still read as an app screen with a grid inside it, not as a spreadsheet.
@@ -242,10 +242,10 @@ Owner rejected v9/v9b twice: Today still read as an app screen with a grid insid
 
 ---
 
-# MedBilling Logs v9b — Excel-like sheet polish (2026-10-06)
+# Medibrisa MedBilling Logs v9b — Excel-like sheet polish (2026-10-06)
 
 ## Why
-Owner opened MedBilling Logs v9 and said the Today/History view did not look like a spreadsheet (soft card rows, left accent bars, orphaned History header).
+Owner opened Medibrisa MedBilling Logs v9 and said the Today/History view did not look like a spreadsheet (soft card rows, left accent bars, orphaned History header).
 
 ## What changed (Logs v9b)
 - **Real `<table class="sheet">`** with `<thead>` / `<tbody>` for Today, each History day, and on-site history.
@@ -262,7 +262,7 @@ Owner opened MedBilling Logs v9 and said the Today/History view did not look lik
 
 ---
 
-# MedBilling Logs v9 — Spreadsheet redesign (2026-10-06)
+# Medibrisa MedBilling Logs v9 — Spreadsheet redesign (2026-10-06)
 
 ## Why
 Encounters were hard to follow on phone and desktop. Owner asked for a spreadsheet-style view to see and enter patient name, MRN/PHN, time in/out, billing notes, and fee/dx codes, with Fee Desk handoff for codes.

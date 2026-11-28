@@ -1,4 +1,4 @@
-/* Suite parity v1: shared chrome for Fee Desk and MedBilling Logs (identical file in both apps: css/shared/suite.css).
+/* Suite parity v1: shared chrome for Fee Desk and Medibrisa MedBilling Logs (identical file in both apps: css/shared/suite.css).
    Bottom icon tab bar (always visible), one toast, the shared Settings block, and the labelled "Fee Desk" button.
    Plain CSS, no build step. Colours come from the suite palette below so both apps look the same. */
 :root{--sp-teal:#1e8078;--sp-teal-d:#17605a;--sp-ink:#1f2933;--sp-muted:#5b6b7d;--sp-line:#d3e0de;--sp-bar:#fbfdfc;--tbh:58px}

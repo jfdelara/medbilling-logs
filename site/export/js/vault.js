@@ -1,4 +1,4 @@
-/* MedBilling Logs - encrypted local vault.
+/* Medibrisa MedBilling Logs - encrypted local vault.
    All encounter data, settings and photos are stored in IndexedDB encrypted with AES-GCM (256-bit).
    The key is derived from the passcode with PBKDF2-SHA-256 (600,000 iterations, random 16-byte salt)
    and kept only in memory while unlocked (non-extractable CryptoKey). The passcode is never stored.
@@ -203,7 +203,7 @@
     const audit = await loadAudit();
     const fdfav = typeof window !== 'undefined' && window.MBSuite ? window.MBSuite.favSnapshot(window.localStorage) : undefined;   // suite parity: Fee Desk favourites ride inside the encrypted backup
     const o = await encJSON(k, { encounters: encs, settings, photos, audit, fdfav });
-    return { app: 'MedBilling Logs', kind: 'encrypted-backup', version: 1, created: new Date().toISOString(), kdf: 'PBKDF2-SHA-256', iter: ITER, cipher: 'AES-GCM-256',
+    return { app: 'Medibrisa MedBilling Logs', kind: 'encrypted-backup', version: 1, created: new Date().toISOString(), kdf: 'PBKDF2-SHA-256', iter: ITER, cipher: 'AES-GCM-256',
       salt: b64(salt), iv: b64(o.iv), ct: b64(new Uint8Array(o.ct)) };
   }
   // v8 automatic backups: same file format as backup(), encrypted with the in-memory vault key and the vault's own salt,
@@ -217,13 +217,13 @@
     const audit = []; for (const r of (await all('audit')).sort((a, b) => a.id < b.id ? -1 : 1)) { try { audit.push(await decJSON(k, r)); } catch (e) { audit.push({ seq: +r.id, broken: true }); } }
     const fdfav = typeof window !== 'undefined' && window.MBSuite ? window.MBSuite.favSnapshot(window.localStorage) : undefined;   // suite parity: Fee Desk favourites ride inside the encrypted backup
     const o = await encJSON(k, { encounters: encs, settings, photos, audit, fdfav });
-    return { app: 'MedBilling Logs', kind: 'encrypted-backup', version: 1, created: new Date().toISOString(), kdf: 'PBKDF2-SHA-256', iter: m.iter, cipher: 'AES-GCM-256', auto: true,
+    return { app: 'Medibrisa MedBilling Logs', kind: 'encrypted-backup', version: 1, created: new Date().toISOString(), kdf: 'PBKDF2-SHA-256', iter: m.iter, cipher: 'AES-GCM-256', auto: true,
       salt: b64(m.salt), iv: b64(o.iv), ct: b64(new Uint8Array(o.ct)) };
   }
   // number of the last audit record (used to skip automatic backups when nothing changed)
   async function headSeq() { const k = need(); const hr = await get('meta', 'auditHead'); if (!hr) return 0; try { return (await decJSON(k, hr)).seq; } catch (e) { return -1; } }
   async function openBackup(file, pass) {
-    if (!file || file.kind !== 'encrypted-backup' || !file.ct) throw new Error('Not a MedBilling Logs encrypted backup');
+    if (!file || file.kind !== 'encrypted-backup' || !file.ct) throw new Error('Not a Medibrisa MedBilling Logs encrypted backup');
     const k = await derive(pass, unb64(file.salt), file.iter || ITER);
     try { return await decJSON(k, { iv: unb64(file.iv), ct: unb64(file.ct) }); } catch (e) { return null; }
   }

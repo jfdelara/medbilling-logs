@@ -1,4 +1,4 @@
-/* Suite parity v1b: shared UI kit for Fee Desk and MedBilling Logs (identical file in both apps: css/shared/spui.css).
+/* Suite parity v1b: shared UI kit for Fee Desk and Medibrisa MedBilling Logs (identical file in both apps: css/shared/spui.css).
    M6 one header, M15 one toolbar button (icon + short visible label), M14 one chip, M11 one search label.
    Based on Fee Desk's header, toolbar buttons (.ghost / .primary) and filter chips. Plain CSS, no build step. */
 :root{--spu-hdr:#0f766e;--spu-hdr-ink:#fff;--spu-teal:#0f766e;--spu-teal-d:#115e59;--spu-line:#d9dee5;--spu-ink:#1f2933;--spu-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--spu-hh:48px}

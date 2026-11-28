@@ -1,4 +1,4 @@
-// v9l multi-code return from MedBilling Fee Desk (pick protocol 2, Fee Desk v36): up to 3 fee codes, 3 ICD-9 codes and 3 modifiers
+// v9l multi-code return from Medibrisa Fee Desk (pick protocol 2, Fee Desk v36): up to 3 fee codes, 3 ICD-9 codes and 3 modifiers
 // come back together into the row the pick started from. Covers: ↗ asks for pv=2; ＋ selections from search, ICD-9 and the
 // modifier search → Send → Fee code(s) / Dx / Modifier code 1 filled, saved, cursor back, cells flash, confirmation with Undo;
 // a favourite with linked codes (pre-selected set, Dx and modifier follow their fee code → Dx beside it, Modifier code 2 for the
@@ -67,7 +67,7 @@ async function suite(browser, o, label, touch) {
   await fdIcd(fd, 'V22', 'V22.2'); await tapOrClick(fd, '#icdresults .icdrow[data-icd="V22.2"] .psel', touch);
   await fdMod(fd, 'CMGP', touch); await tapOrClick(fd, '.modrow[data-mod="CMGP"] .psel', touch);
   const tr = await fd.textContent('#picktray');
-  ok(/03\.03A/.test(tr) && /V22\.2/.test(tr) && /CMGP/.test(tr) && /Send to MedBilling Logs \(3\)/.test(tr), `${label}: the tray lists the 3 codes`);
+  ok(/03\.03A/.test(tr) && /V22\.2/.test(tr) && /CMGP/.test(tr) && /Send to Medibrisa MedBilling Logs \(3\)/.test(tr), `${label}: the tray lists the 3 codes`);
   if (SHOTS) await fd.screenshot({ path: path.join(OUT, `feedesk-tray-before-send-${label}.png`) });
   ok(await sendTray(fd, touch), `${label}: Send closes Fee Desk`);
   await waitVal(p, cell(1, 'mod1'), /CMGP/);
@@ -192,7 +192,7 @@ async function suite(browser, o, label, touch) {
   await tapOrClick(fd, '#pickMods', touch); await fd.waitForSelector('.modrow .psel');
   const M10 = await add10('.modrow .psel');
   const tr10 = await fd.textContent('#picktray');
-  ok(F10.length === 10 && D10.length === 10 && M10.length === 10 && /Send to MedBilling Logs \(30\)/.test(tr10) && (tr10.match(/10\/10/g) || []).length === 3, `${label}: Fee Desk tray holds 10 + 10 + 10 (counters 10/10)`);
+  ok(F10.length === 10 && D10.length === 10 && M10.length === 10 && /Send to Medibrisa MedBilling Logs \(30\)/.test(tr10) && (tr10.match(/10\/10/g) || []).length === 3, `${label}: Fee Desk tray holds 10 + 10 + 10 (counters 10/10)`);
   ok(await sendTray(fd, touch), `${label}: Send (30 codes) closes Fee Desk`);
   await waitVal(p, cell(R10, 'mod1'), new RegExp(M10[9])); await p.waitForTimeout(400);
   v = await vals(p, R10); m = await msgTxt(p);

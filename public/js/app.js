@@ -1,4 +1,4 @@
-/* MedBilling Logs - app. Encounter timers use wall-clock timestamps (not intervals), so they stay
+/* Medibrisa MedBilling Logs - app. Encounter timers use wall-clock timestamps (not intervals), so they stay
    correct across reloads, locking and backgrounding. All data lives in the encrypted Vault. */
 (function () {
   'use strict';
@@ -56,7 +56,7 @@
   let blobUrls = [];
   let PROVS = [];          // codes-index list
   const codeCache = {};    // prov -> {meta, codes, index, byNorm}
-  // MedBilling Fee Desk (companion app). Deep links carry only a code that exists in the bundled lists (never free text,
+  // Medibrisa Fee Desk (companion app). Deep links carry only a code that exists in the bundled lists (never free text,
   // so no patient identifier can end up in a URL): #/code/<fee code> and #/medres/<ICD-9 code> are Fee Desk's own routes.
   const FD_ABS = 'https://feedesk.medibrisa.com/web/';
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -239,8 +239,8 @@
     try {
       if (!(why === 'new' && c.native)) {
         const v = await ask({ title: c.native ? `Use ${name} to unlock?` : 'Use Face ID / Touch ID to unlock?', text: c.native
-          ? `${name} becomes the default way to open MedBilling Logs: it asks by itself when you open or return to the app. Your passcode always works too, and nothing about your encryption changes. You can turn it off in Settings → Lock.`
-          : 'A passkey on this device (Touch ID, Face ID or Windows Hello) becomes the default way to open MedBilling Logs. Your passcode or passphrase always works too, and nothing about your encryption changes. You can turn it off in Settings → Lock.',
+          ? `${name} becomes the default way to open Medibrisa MedBilling Logs: it asks by itself when you open or return to the app. Your passcode always works too, and nothing about your encryption changes. You can turn it off in Settings → Lock.`
+          : 'A passkey on this device (Touch ID, Face ID or Windows Hello) becomes the default way to open Medibrisa MedBilling Logs. Your passcode or passphrase always works too, and nothing about your encryption changes. You can turn it off in Settings → Lock.',
           ok: c.native ? `Use ${name}` : 'Use a passkey', cancel: 'Not now' });
         if (!v) { await V.appendAudit({ action: 'easy-unlock', note: `Default ${c.native ? name : 'passkey'} unlock declined (not asked again; Settings → Lock)` }).catch(() => {}); return; }
       }
@@ -2327,7 +2327,7 @@
     $('#wkTot').innerHTML = `Week <b>${R.hmTxt(wt.H.m + wt.C.m + wt.cb.m)}</b> · <b>${wt.H.u + wt.C.u + wt.cb.u}</b> u`;
     $('#wkTot').title = `Week of ${R.fmtDay(ws)} (Mon–Sun): ${wl.length} entr${wl.length === 1 ? 'y' : 'ies'}. Hospital ${R.hmTxt(wt.H.m)} / ${R.uTxt(wt.H.u)}, Clinic ${R.hmTxt(wt.C.m)} / ${R.uTxt(wt.C.u)}${wt.cb.n ? `, call-backs ${R.hmTxt(wt.cb.m)}` : ''}`;
   }
-  // ============================================================ v9g pick-and-return with MedBilling Fee Desk
+  // ============================================================ v9g pick-and-return with Medibrisa Fee Desk
   // ↗ / ⓘ in a Fee code(s) or Dx cell opens Fee Desk in "pick mode". Tapping a code there sends it straight back into the
   // same cell. Only the code, its kind and a random one-time token travel (URL / same-origin messages); never patient data.
   // The pending pick (entry id, column, token, time: no patient data) lives in the device store (AES-GCM, device key; see
@@ -2859,8 +2859,8 @@
   function renderChips() {
     const box = $('#eDxRes'); if ($('#eCodes').contains(box)) $('#eCodeRes').after(box);   // keep the suggestion box out of the list being redrawn
     $('#eCodes').innerHTML = cur.codes.map((c, i) => `<div class="cdpair" data-i="${i}">
-      <div class="chip"><div class="cl1" title="${esc(logsRow([c], { noIcd: 1 }).title)}" role="text" aria-label="${esc(rowAria(logsRow([c], { noIcd: 1 })))}">${rowHtml(logsRow([c], { noIcd: 1 }))}</div><span class="cd" title="${esc(c.d)}">${esc(c.d || '')}</span>${fdA(fdCodeHref(c.k || c.c, c.j), `Look up ${c.c} in MedBilling Fee Desk (opens in a new tab)`)}<button type="button" class="x" data-i="${i}" aria-label="Remove code ${esc(c.c)}">✕</button></div>
-      <div class="dxcell"><input class="dxin" data-i="${i}" type="search" maxlength="40" value="${esc(c.dx || '')}" placeholder="ICD-9 code or words" aria-label="Diagnosis (ICD-9) for ${esc(c.c)}" autocomplete="off" autocapitalize="characters" enterkeyhint="done"><span class="dxd" title="${esc(c.dxd || '')}">${esc(c.dxd || '')}</span>${fdA(fdDxHref(c.dx), `Look up diagnostic code ${c.dx || ''} in MedBilling Fee Desk (opens in a new tab)`)}</div></div>`).join('');
+      <div class="chip"><div class="cl1" title="${esc(logsRow([c], { noIcd: 1 }).title)}" role="text" aria-label="${esc(rowAria(logsRow([c], { noIcd: 1 })))}">${rowHtml(logsRow([c], { noIcd: 1 }))}</div><span class="cd" title="${esc(c.d)}">${esc(c.d || '')}</span>${fdA(fdCodeHref(c.k || c.c, c.j), `Look up ${c.c} in Medibrisa Fee Desk (opens in a new tab)`)}<button type="button" class="x" data-i="${i}" aria-label="Remove code ${esc(c.c)}">✕</button></div>
+      <div class="dxcell"><input class="dxin" data-i="${i}" type="search" maxlength="40" value="${esc(c.dx || '')}" placeholder="ICD-9 code or words" aria-label="Diagnosis (ICD-9) for ${esc(c.c)}" autocomplete="off" autocapitalize="characters" enterkeyhint="done"><span class="dxd" title="${esc(c.dxd || '')}">${esc(c.dxd || '')}</span>${fdA(fdDxHref(c.dx), `Look up diagnostic code ${c.dx || ''} in Medibrisa Fee Desk (opens in a new tab)`)}</div></div>`).join('');
     $$('#eCodes .x').forEach(b => b.onclick = () => { cur.codes.splice(+b.dataset.i, 1); $('#eDxRes').innerHTML = ''; renderChips(); });
     $$('#eCodes .dxin').forEach(inp => bindDx(inp));
   }
@@ -2869,7 +2869,7 @@
   function dxTarget(inp) { return inp.id === 'eDxQ' ? null : cur.codes[+inp.dataset.i]; }
   function dxSync(inp) {
     const v = dxCode(inp.value), c = dxTarget(inp), cell = inp.closest('.dxcell, .cdcol'), a = cell && cell.querySelector('.fdl');
-    if (a) { a.href = fdDxHref(inp.value); a.setAttribute('aria-label', `Look up diagnostic code ${v} in MedBilling Fee Desk (opens in a new tab)`); }
+    if (a) { a.href = fdDxHref(inp.value); a.setAttribute('aria-label', `Look up diagnostic code ${v} in Medibrisa Fee Desk (opens in a new tab)`); }
     if (c) { if (v) { c.dx = v; c.dxd = dxDesc(v); } else { delete c.dx; delete c.dxd; } const d = cell.querySelector('.dxd'); if (d) { d.textContent = c.dxd || ''; d.title = c.dxd || ''; } }
   }
   async function runDx(inp) {
@@ -2894,8 +2894,8 @@
     inp.addEventListener('blur', () => { const v = dxCode(inp.value); if (inp.value && v !== inp.value && v) { inp.value = v; dxSync(inp); } });
   }
   bindDx($('#eDxQ'));
-  function syncCodeLink() { const a = $('#eCodeFD'), q = $('#eCodeQ').value.trim(), href = fdCodeHref(q, $('#eProv').value); a.href = href; a.setAttribute('aria-label', href === FD ? 'Open MedBilling Fee Desk (opens in a new tab)' : `Look up ${q.toUpperCase()} in MedBilling Fee Desk (opens in a new tab)`); }
-  async function showCredit() { const p = PROVS.find(x => x.id === $('#eProv').value) || PROVS[0]; $('#eCredit').textContent = p && p.held ? HELD_MSG(p) + ' Confirm codes in the official schedule.' : p ? `${p.name} codes: ${p.title}${p.eff ? ' (' + p.eff + ')' : ''}. ${p.credit} Data from MedBilling Fee Desk; confirm in the official schedule.` : ''; }
+  function syncCodeLink() { const a = $('#eCodeFD'), q = $('#eCodeQ').value.trim(), href = fdCodeHref(q, $('#eProv').value); a.href = href; a.setAttribute('aria-label', href === FD ? 'Open Medibrisa Fee Desk (opens in a new tab)' : `Look up ${q.toUpperCase()} in Medibrisa Fee Desk (opens in a new tab)`); }
+  async function showCredit() { const p = PROVS.find(x => x.id === $('#eProv').value) || PROVS[0]; $('#eCredit').textContent = p && p.held ? HELD_MSG(p) + ' Confirm codes in the official schedule.' : p ? `${p.name} codes: ${p.title}${p.eff ? ' (' + p.eff + ')' : ''}. ${p.credit} Data from Medibrisa Fee Desk; confirm in the official schedule.` : ''; }
   let searchSeq = 0;
   async function runCodeSearch() {
     const q = $('#eCodeQ').value, seq = ++searchSeq, prov = $('#eProv').value;
@@ -3474,7 +3474,7 @@
   $('#repToday').onclick = () => openReport(curDay(), curDay());
   $('#repToday2').onclick = () => openReport(curDay(), curDay());
   $('#repRange').onclick = () => { const f = $('#rFrom').value, t = $('#rTo').value; if (!f || !t) return toast('Choose both dates'); openReport(f <= t ? f : t, f <= t ? t : f); };
-  const credits = list => { const ids = new Set(); list.forEach(e => (e.codes || []).forEach(c => ids.add(c.j || 'AB'))); return PROVS.filter(p => ids.has(p.id)).map(p => p.held ? `Fee codes (${p.name}): typed by the user; code lookup unavailable (approval pending).` : `Fee codes (${p.name}): ${p.title}${p.eff ? ', ' + p.eff : ''}. ${p.credit} Code data via MedBilling Fee Desk.`); };
+  const credits = list => { const ids = new Set(); list.forEach(e => (e.codes || []).forEach(c => ids.add(c.j || 'AB'))); return PROVS.filter(p => ids.has(p.id)).map(p => p.held ? `Fee codes (${p.name}): typed by the user; code lookup unavailable (approval pending).` : `Fee codes (${p.name}): ${p.title}${p.eff ? ', ' + p.eff : ''}. ${p.credit} Code data via Medibrisa Fee Desk.`); };
   // v9d: every export is an AES-256 password-protected .zip (zip.js, WinZip AE-2, encryptionStrength 3). The export password is
   // typed by the user, checked by PwPolicy (12+ chars, 3 of 4 classes or a 16+ passphrase, no common/sequential/repeated
   // patterns, no patient names or MRN/PHN) and must differ from the app passcode. It is never stored: at most it stays in
@@ -3561,7 +3561,7 @@
   function download(file) { const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
   // only encrypted .zip files reach the share sheet / downloads from the report dialog
   const isZip = f => f && /\.zip$/.test(f.name) && f.type === 'application/zip';
-  $('#pShare').onclick = async () => { if (!isZip(repFile)) return; const r = await shareFile(repFile, 'MedBilling Logs export (encrypted)'); if (r !== 'cancelled') toast(r === 'shared' ? 'Shared' : 'Downloaded'); };
+  $('#pShare').onclick = async () => { if (!isZip(repFile)) return; const r = await shareFile(repFile, 'Medibrisa MedBilling Logs export (encrypted)'); if (r !== 'cancelled') toast(r === 'shared' ? 'Shared' : 'Downloaded'); };
   $('#pDown').onclick = () => { if (!isZip(repFile)) return; download(repFile); toast('Downloaded'); };
   $$('[data-man]').forEach(b => b.addEventListener('click', () => { const m = $('#manDlg'); if (!m.open) m.showModal(); const t = document.getElementById(b.dataset.man); if (t) setTimeout(() => t.scrollIntoView({ block: 'start' }), 30); }));
 
@@ -3593,8 +3593,8 @@
   $('#impFile').addEventListener('cancel', pickEnd);
   $('#impFile').addEventListener('change', async () => {
     pickEnd(); const f = $('#impFile').files[0]; $('#impFile').value = ''; if (!f || !S) return;
-    let file; try { file = JSON.parse(await f.text()); } catch (e) { return toast('That file is not a MedBilling Logs backup'); }
-    if (!file || file.kind !== 'encrypted-backup') return toast('That file is not a MedBilling Logs encrypted backup');
+    let file; try { file = JSON.parse(await f.text()); } catch (e) { return toast('That file is not a Medibrisa MedBilling Logs backup'); }
+    if (!file || file.kind !== 'encrypted-backup') return toast('That file is not a Medibrisa MedBilling Logs encrypted backup');
     let data = null;
     const v = await ask({ title: 'Import backup', text: 'Enter the passcode the backup was made with. Its encounters and photos will be added here and re-encrypted with your current passcode.', ok: 'Import', fields: [{ id: 'p', label: 'Backup passcode' }],
       check: async v => { data = await V.openBackup(file, v.p).catch(() => null); return data ? '' : 'Wrong passcode for this backup.'; } });
@@ -3618,7 +3618,7 @@
     const MV = window.MBMove, keep = k => /^mb\./.test(k) && !/^mb\.(pick|picktray|move)\./.test(k);
     const favN = snap => { try { const a = JSON.parse((snap || {})['mb.favs'] || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
     const ROWS = [['encounters', 'Entries (encounters, calls, arrivals)'], ['photos', 'Photos'], ['audit', 'Audit log records (archive in the file, not restored)'], ['favourites', 'Favourite codes'], ['settings', 'Settings'], ['keys', 'Fee Desk items (favourites, province, specialty)']];
-    const needUnlock = () => { if (!S) throw new Error('Unlock MedBilling Logs first, then try again.'); };
+    const needUnlock = () => { if (!S) throw new Error('Unlock Medibrisa MedBilling Logs first, then try again.'); };
     MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261023-url-switch-d', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
       exportData: async () => {
         needUnlock(); let b = null;
@@ -3631,9 +3631,9 @@
           counts: { encounters: S.encs.length, photos: ph.length, audit: aud.length, favourites: favN(snap), settings: Object.keys(S.settings || {}).length, keys: Object.keys(snap).length },
           inventory: { localStorage: Object.keys(snap), indexedDB: ['bl-vault: meta (settings, audit head), enc, photo, audit (inside data.vault, encrypted)'], notExported: ['bl-device (device key, failed-unlock counter, pending pick)', 'bl-backup-loc (automatic backup folder)', 'sessionStorage', 'offline cache (app files)'] } };
       },
-      // b: older Logs backup files (Settings → Back up: {app:'MedBilling Logs', kind:'encrypted-backup'}) are accepted too;
+      // b: older Logs backup files (Settings → Back up: {app:'Medibrisa MedBilling Logs', kind:'encrypted-backup'}) are accepted too;
       // they go through the same passcode step and preview. They hold no Fee Desk localStorage beyond what the vault kept.
-      readLegacy: async o => { if (!o || o.app !== 'MedBilling Logs' || o.kind !== 'encrypted-backup' || !o.ct) return false;
+      readLegacy: async o => { if (!o || o.app !== 'Medibrisa MedBilling Logs' || o.kind !== 'encrypted-backup' || !o.ct) return false;
         const when = o.created || o.exported ? String(o.created || o.exported).slice(0, 10) : '';
         const p = await this_readImport({ app: 'medbilling-logs', data: { vault: o, localStorage: {} }, legacyNote: MV.T.legacy(o.version, true) });
         if (p) p.from = `Older Logs backup file${when ? ' from ' + when : ''}`; return p; },
@@ -3840,7 +3840,7 @@
     let r = 'downloaded';
     if (navigator.canShare && navigator.canShare({ files })) {
       pickStart();
-      try { await navigator.share({ files, title: 'MedBilling Logs backup' }); r = 'shared'; }
+      try { await navigator.share({ files, title: 'Medibrisa MedBilling Logs backup' }); r = 'shared'; }
       catch (e) { if (e.name === 'AbortError') r = 'cancelled'; else files.forEach((f, i) => setTimeout(() => download(f), i * 500)); }
       finally { pickEnd(); }
     } else files.forEach((f, i) => setTimeout(() => download(f), i * 500));

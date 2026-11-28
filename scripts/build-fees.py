@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build public/data/fees-AB.json (v9t entry window: fee estimates and rule checks) from MedBilling Fee Desk's bundled
+"""Build public/data/fees-AB.json (v9t entry window: fee estimates and rule checks) from Medibrisa Fee Desk's bundled
 Alberta SOMB data (/workspace/feedesk/public/data/codes.json; Alberta Health, Schedule of Medical Benefits,
 Open Government Licence - Alberta). Per code: base, skill fees, modifier actions, and flags:
   f = obstetric / female genital code (usually female patient only), m = male genital code,
@@ -23,6 +23,6 @@ for c in d:
         if typ == 'SURT' and 't' not in fl: fl += 't'
         mods.append([code, act or '', val or '', [[t[0], t[1], t[2]] for t in tiers] if tiers else 0, 1 if expl else 0, typ])
     out[c['code']] = [c.get('base'), c.get('skill') or 0, mods, fl]
-res = {'v': 1, 'meta': {'source': 'Alberta Health, Schedule of Medical Benefits (via MedBilling Fee Desk bundled data)', 'licence': 'Open Government Licence - Alberta', 'note': 'Estimates only: base rate, skill fee and listed modifier actions; Alberta Health assessment decides the payment.', 'feeDesk': meta.get('effective') or meta.get('version') or ''}, 'c': out}
+res = {'v': 1, 'meta': {'source': 'Alberta Health, Schedule of Medical Benefits (via Medibrisa Fee Desk bundled data)', 'licence': 'Open Government Licence - Alberta', 'note': 'Estimates only: base rate, skill fee and listed modifier actions; Alberta Health assessment decides the payment.', 'feeDesk': meta.get('effective') or meta.get('version') or ''}, 'c': out}
 json.dump(res, open(OUT, 'w'), separators=(',', ':'))
 print(OUT, os.path.getsize(OUT), 'bytes', len(out), 'codes')

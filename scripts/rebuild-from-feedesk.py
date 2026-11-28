@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate MedBilling Logs' bundled data from a Fee Desk checkout and bump the service-worker cache.
+"""Regenerate Medibrisa MedBilling Logs' bundled data from a Fee Desk checkout and bump the service-worker cache.
 
     python3 scripts/rebuild-from-feedesk.py --feedesk ../feedesk [--date YYYYMMDD] [--result out.json] [--no-bump]
 

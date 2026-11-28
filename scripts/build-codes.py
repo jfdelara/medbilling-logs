@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build compact fee-code lists for MedBilling Logs from MedBilling Fee Desk's bundled data.
+"""Build compact fee-code lists for Medibrisa MedBilling Logs from Medibrisa Fee Desk's bundled data.
 Source: ../feedesk/public/data (codes.json = Alberta SOMB; data/prov/*.json = live provinces).
 Only jurisdictions marked live in Fee Desk's index.json are used. Held jurisdictions (BC, ON, QC, PE, NB, NS)
 are refused: the build fails if any of them would be bundled.

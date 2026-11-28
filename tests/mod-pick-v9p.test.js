@@ -1,4 +1,4 @@
-// v9p: Modifier code 1 / 2 cells link to MedBilling Fee Desk like Fee code(s) and Dx: ↗ opens Fee Desk (local copy = live v38)
+// v9p: Modifier code 1 / 2 cells link to Medibrisa Fee Desk like Fee code(s) and Dx: ↗ opens Fee Desk (local copy = live v38)
 // in pick mode (pick=hsc, pv=2, pmax=10, one-time ctx) directly on its Modifiers tab (#/modifiers); a tapped modifier (or ＋ several
 // + Send) comes back into the cell the pick started from (Mod 1 → Modifier code 1, Mod 2 → Modifier code 2), appended, no
 // duplicates across the two cells; blank rows; the iOS app path (mblogs://pick?pickv=2&…&mod=…); fee and Dx picks unchanged.

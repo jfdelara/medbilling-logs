@@ -1,4 +1,4 @@
-/* MedBilling Logs: Clinical Resources drawer (toolbar 📚 or R) + onboarding after first unlock (Phase 1, Option A).
+/* Medibrisa MedBilling Logs: Clinical Resources drawer (toolbar 📚 or R) + onboarding after first unlock (Phase 1, Option A).
    Stores preferences only (provider type, specialty, province, favourites); no PHI, no network. logs-billing: kept in the
    app's encrypted settings through window.__mblPrefStore (app.js), never in plaintext localStorage. */
 (function () {

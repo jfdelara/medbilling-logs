@@ -1,4 +1,4 @@
-/* MedBilling Logs - claims timing (H-Link batch rules), seats and permissions, weekly (Thursday) report. Pure logic, no DOM,
+/* Medibrisa MedBilling Logs - claims timing (H-Link batch rules), seats and permissions, weekly (Thursday) report. Pure logic, no DOM,
    no storage, no network: app.js keeps everything in the encrypted vault. H-Link is NOT connected: "Queued for H-Link"
    only marks a claim as approved and waiting for a batch; nothing is ever sent.
    Rules (the owner, 2026-10-15, following H-Link): processing Tuesday to Thursday, submission cutoff Thursday 4:30 PM

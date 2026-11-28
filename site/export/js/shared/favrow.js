@@ -1,4 +1,4 @@
-// Shared favourites component for Fee Desk and MedBilling Logs (Suite parity v1). Plain ES module, no build step.
+// Shared favourites component for Fee Desk and Medibrisa MedBilling Logs (Suite parity v1). Plain ES module, no build step.
 // The SAME file ships in both apps (js/shared/favrow.js). Fee Desk builds its saved rows, linked chips, the Favourites pane
 // (header with Manage + "+ New group", filter, Recent, Export / Import) and the Manage table rows with these functions, and
 // Logs renders its Favourites tab with them, so the two lists are one component. Row text comes from rowfmt.js /
