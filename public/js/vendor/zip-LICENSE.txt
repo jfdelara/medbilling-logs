@@ -1,4 +1,4 @@
-zip.js 2.23.0 (dist/zip-native.min.js), https://github.com/gildas-lormeau/zip.js - bundled locally by MedBilling Logs for AES-256 password-protected backup copies.
+zip.js 2.23.0 (dist/zip-native.min.js), https://github.com/gildas-lormeau/zip.js - bundled locally by Medibrisa MedBilling Logs for AES-256 password-protected backup copies.
 
 BSD 3-Clause License
 

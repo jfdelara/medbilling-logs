@@ -89,7 +89,7 @@ async function tryReplace(p, file, inject, label) {
   ok(await A.evaluate(() => localStorage.getItem('mb.extra') === null && localStorage.getItem('mb.favs') === '["03.03A"]'), 'control replace: localStorage equals file');
   const S = await mk(390, () => { window.__sh = []; navigator.canShare = () => true; navigator.share = d => { window.__sh.push({ title: d.title, files: (d.files || []).map(f => f.name) }); return Promise.resolve(); }; }, true);
   await setup(S, P2); await S.click('#tabs [data-tab=data]'); await S.click('#mvExport'); await S.waitForSelector('#askDlg[open]'); await S.fill('#ask_p', P2); await S.click('#askOk'); await S.waitForTimeout(3000);
-  const sh = await S.evaluate(() => window.__sh); ok(sh.length && sh[0].title === 'MedBilling Logs: my data', 'Logs share title = ' + JSON.stringify(sh));
+  const sh = await S.evaluate(() => window.__sh); ok(sh.length && sh[0].title === 'Medibrisa MedBilling Logs: my data', 'Logs share title = ' + JSON.stringify(sh));
   await S.screenshot({ path: SH + '/c/lg-share-390.png' });
   ok(!errors.filter(e => !/sync put fail|quota/.test(e)).length, 'no unexpected page errors ' + errors.join(' | ').slice(0, 300));
   console.log(fails ? 'FAILS ' + fails : 'ALL PASS'); await browser.close(); process.exit(fails ? 1 : 0);

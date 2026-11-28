@@ -1,4 +1,4 @@
-/* Free /web/ preview timer for MedBilling Logs.
+/* Free /web/ preview timer for Medibrisa MedBilling Logs.
    Owner knobs (turn off or pull /web/ early without waiting for the date):
      WEB_PREVIEW_ENABLED  — set false to freeze /web/ immediately (expired notice + local export only)
      WEB_PREVIEW_EXPIRES_AT — ISO timestamp; preview freezes at this instant
@@ -78,7 +78,7 @@
     var inner = el('div', 'wp-expired-card');
     inner.appendChild(el('h2', '', 'This free web preview has ended'));
     inner.appendChild(para(
-      'The MedBilling Logs browser preview ended after May 23, 2027. Creating and editing log entries is turned off. Entries already stored in this browser stay here until you export or clear site data.'
+      'The Medibrisa MedBilling Logs browser preview ended after May 23, 2027. Creating and editing log entries is turned off. Entries already stored in this browser stay here until you export or clear site data.'
     ));
     inner.appendChild(para('Get the app at ', link(APPS, 'medibrisa.com'), '.'));
     inner.appendChild(para('Support: ', link('mailto:' + MAIL, MAIL), '.'));

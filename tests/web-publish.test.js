@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   await p.goto(BASE, { waitUntil: 'domcontentloaded' });
   const land = await p.evaluate(() => ({ title: document.title, h1: (document.querySelector('h1') || {}).textContent, exportLink: !!document.querySelector('a[href="export/"]'), mail: (document.body.innerText || '').includes('admin@medibrisa.com') }));
-  ok(/Get the app/i.test(land.title) && /MedBilling Logs/.test(land.h1 || '') && land.exportLink && land.mail, 'GET / is the landing page ' + JSON.stringify(land));
+  ok(/Get the app/i.test(land.title) && /Medibrisa MedBilling Logs/.test(land.h1 || '') && land.exportLink && land.mail, 'GET / is the landing page ' + JSON.stringify(land));
 
   const priv = await p.goto(BASE + 'privacy.html', { waitUntil: 'domcontentloaded' });
   ok(priv.ok() && await p.locator('h1').textContent().then(t => /Privacy/.test(t)), 'GET /privacy.html');

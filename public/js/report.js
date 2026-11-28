@@ -1,4 +1,4 @@
-/* MedBilling Logs - shared time helpers and report builders (CSV, PDF via bundled jsPDF, Word via DocxLite). */
+/* Medibrisa MedBilling Logs - shared time helpers and report builders (CSV, PDF via bundled jsPDF, Word via DocxLite). */
 (function (global) {
   'use strict';
   const pad = n => String(n).padStart(2, '0');
@@ -316,7 +316,7 @@
   async function docx(encs, from, to, o) {
     const list = select(encs, from, to), now = o.now || Date.now(), blocks = [];
     blocks.push({ t: 'h1', text: title(from, to) });
-    blocks.push({ t: 'small', text: `Generated ${new Date(now).toLocaleString()} by MedBilling Logs. ${CONF}` });
+    blocks.push({ t: 'small', text: `Generated ${new Date(now).toLocaleString()} by Medibrisa MedBilling Logs. ${CONF}` });
     blocks.push({ t: 'p', bold: true, text: 'Totals: ' + totTxt(totals(list, now)) });
     const W = [540, 540, 420, 440, 560, 820, 520, 520, 700, 520, 900, 560, 560, 900, 840, 700];   // v9o: Facility # and Functional centre (same total width)
     const byId = new Map(encs.map(e => [e.id, e]));
@@ -354,7 +354,7 @@
     const need = h => { if (y + h > PH - M) { doc.addPage(); y = M; return true; } return false; };
     const text = (s, size, opt) => { opt = opt || {}; doc.setFont('helvetica', opt.bold ? 'bold' : (opt.italic ? 'italic' : 'normal')); doc.setFontSize(size); doc.setTextColor(...(opt.color || [31, 41, 51])); const ls = doc.splitTextToSize(latin(s), PW - 2 * M); const lh = size * 1.25; for (const l of ls) { need(lh); doc.text(l, M, y + size); y += lh; } y += opt.after || 2; };
     text(title(from, to), 18, { bold: true, color: [17, 94, 89], after: 2 });
-    text(`Generated ${new Date(now).toLocaleString()} by MedBilling Logs. ${CONF}`, 8, { color: [100, 116, 139], after: 6 });
+    text(`Generated ${new Date(now).toLocaleString()} by Medibrisa MedBilling Logs. ${CONF}`, 8, { color: [100, 116, 139], after: 6 });
     text('Totals: ' + totTxt(totals(list, now)), 10, { bold: true, after: 6 });
     const fit = cs => { const used = cs.reduce((a, c) => a + c[1], 0); cs[cs.length - 1][1] = PW - 2 * M - used; return cs; };
     const C_ENC = fit([['Start', 34], ['End', 38], ['Min', 24], ['Units', 28], ['Setting', 50], ['Patient', 64], ['MRN/PHN', 52], ['Type', 32], ['Fac #', 34], ['FC', 30], ['Codes', 62], ['Mod 1', 40], ['Mod 2', 40], ['Dx', 48], ['Note', 56], ['Time periods', 0]]);   // v9o: Fac # / FC
@@ -406,7 +406,7 @@
   const mdTable = (head, rows) => [`| ${head.map(mdc).join(' | ')} |`, `|${head.map(() => '---').join('|')}|`].concat(rows.map(r => `| ${r.map(mdc).join(' | ')} |`)).join('\n');
   function md(encs, from, to, o) {
     o = o || {}; const list = select(encs, from, to), now = o.now || Date.now(), out = [], byId = new Map(encs.map(e => [e.id, e]));
-    out.push(`# ${title(from, to)}`, '', `> **${CONF}**`, '', `Generated ${new Date(now).toLocaleString()} by MedBilling Logs.`, '', `**Totals:** ${totTxt(totals(list, now))}`);
+    out.push(`# ${title(from, to)}`, '', `> **${CONF}**`, '', `Generated ${new Date(now).toLocaleString()} by Medibrisa MedBilling Logs.`, '', `**Totals:** ${totTxt(totals(list, now))}`);
     for (const [k, l] of byDay(list)) {
       out.push('', `## ${fmtDay(k)}`, '', `_${totTxt(totals(l, now))}_`);
       const sh = l.filter(e => kindOf(e) === 'shift'), en = l.filter(e => kindOf(e) === 'enc'), cb = l.filter(e => kindOf(e) === 'cb');
@@ -433,7 +433,7 @@
     const daily = [['date', 'hospital_encounters', 'hospital_min', 'hospital_units', 'clinic_encounters', 'clinic_min', 'clinic_units', 'callbacks', 'callback_min', 'callback_units', 'on_site_min', 'time_periods', 'total_hours_minutes']];
     for (const [k, l] of byDay(list)) { const x = totals(l, now); daily.push([k, x.H.n, x.H.m, x.H.u, x.C.n, x.C.m, x.C.u, x.cb.n, x.cb.m, x.cb.u, x.site.m, perTxt(x.perList || [], false, k), hmm(x.H.m + x.C.m + x.cb.m)]); }
     const tt = totals(list, now); daily.push(['TOTAL', tt.H.n, tt.H.m, tt.H.u, tt.C.n, tt.C.m, tt.C.u, tt.cb.n, tt.cb.m, tt.cb.u, tt.site.m, perTxt(tt.perList || []), hmm(tt.H.m + tt.C.m + tt.cb.m)]);
-    const about = [['MedBilling Logs'], [title(from, to)], [`Generated ${new Date(now).toLocaleString()}`], [CONF], [XNOTES(!!o.notes)], [UNITS_NOTE], [perLegend()]].concat((o.credits || []).map(c => [c]));
+    const about = [['Medibrisa MedBilling Logs'], [title(from, to)], [`Generated ${new Date(now).toLocaleString()}`], [CONF], [XNOTES(!!o.notes)], [UNITS_NOTE], [perLegend()]].concat((o.credits || []).map(c => [c]));
     const bytes = global.XlsxLite.build({ title: title(from, to), sheets: [
       { name: 'Entries', rows: [t.head].concat(t.rows.map(r => r.map((v, i) => textCols.includes(i) ? (v == null ? v : String(v)) : num(v)))), textCols, widths: t.head.map(h => h === 'notes' ? 60 : h === 'codes' || h === 'facility_name' || h === 'modifier_1' || h === 'modifier_2' || h === 'modifier_1_units' || h === 'modifier_2_units' || h === 'facility' || h === 'time_periods' || h === 'linked' || h === 'same_patient' ? 28 : 12) },
       { name: 'Daily totals', rows: daily, widths: [12, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 40, 12] },
@@ -481,7 +481,7 @@
     const need = h => { if (y + h > PH - M) { doc.addPage(); y = M; } };
     const text = (s, size, opt) => { opt = opt || {}; doc.setFont('helvetica', opt.bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(opt.color || [31, 41, 51])); for (const l of doc.splitTextToSize(latin(s), PW - 2 * M - (opt.indent || 0))) { need(size * 1.25); doc.text(l, M + (opt.indent || 0), y + size); y += size * 1.25; } y += opt.after || 2; };
     text(from === to ? `Audit log ${from}` : `Audit log ${from} to ${to}`, 16, { bold: true, color: [17, 94, 89] });
-    text(`Generated ${new Date().toLocaleString()} by MedBilling Logs. ${CONF}`, 8, { color: [100, 116, 139] });
+    text(`Generated ${new Date().toLocaleString()} by Medibrisa MedBilling Logs. ${CONF}`, 8, { color: [100, 116, 139] });
     text(check.ok ? `Log integrity: INTACT. ${check.count} records, hash chain verified (SHA-256). Last hash ${check.last || '-'}.` : `Log integrity: PROBLEMS FOUND: ${check.problems.join('; ')}`, 9, { bold: true, color: check.ok ? [17, 94, 89] : [185, 28, 28], after: 8 });
     const list = auditSel(recs, from, to);
     if (!list.length) text('No audit records in this period.', 10);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the compact ICD-9 suggestion list for MedBilling Logs from MedBilling Fee Desk's bundled data.
+"""Build the compact ICD-9 suggestion list for Medibrisa MedBilling Logs from Medibrisa Fee Desk's bundled data.
 Source: ../feedesk/public/data/icd9.json (Alberta Health diagnostic codes, ICD-9 supplement) and meta.json.
 Output: public/data/icd9-AB.json = {"meta": {...credit...}, "codes": [[code, label], ...]}.
 Labels follow Fee Desk's display: sub-codes that read only "Unspecified" or "Ovary" get the parent category as a prefix.
@@ -19,6 +19,6 @@ def label(i):
     return p['desc'] + ': ' + d if p and p['desc'] and not dup and p['desc'].lower() not in d.lower() else d
 codes = [[i['code'], label(i)] for i in icd if i.get('code') and i.get('desc')]
 meta = {'id': 'AB', 'system': 'ICD-9', 'name': m['name'], 'asOf': m['asOf'], 'url': m['dataset'],
-        'credit': f"Diagnostic codes: Alberta Health, {m['name']} (as of {m['asOf']}). Contains information licensed under the Open Government Licence – Alberta. Data via MedBilling Fee Desk."}
+        'credit': f"Diagnostic codes: Alberta Health, {m['name']} (as of {m['asOf']}). Contains information licensed under the Open Government Licence – Alberta. Data via Medibrisa Fee Desk."}
 json.dump({'meta': meta, 'codes': codes}, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('icd9-AB:', len(codes), 'codes,', os.path.getsize(OUT), 'bytes')

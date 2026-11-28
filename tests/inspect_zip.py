@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect an exported MedBilling Logs zip: AES-256 method, no-password extraction fails, password extraction works,
+"""Inspect an exported Medibrisa MedBilling Logs zip: AES-256 method, no-password extraction fails, password extraction works,
 inner file valid and contains the expected strings. Prints JSON. Usage: inspect_zip.py ZIP PASSWORD needle1,needle2"""
 import json, subprocess, sys, tempfile, os, zipfile
 zp, pw, needles = sys.argv[1], sys.argv[2], [n for n in sys.argv[3].split('|') if n]

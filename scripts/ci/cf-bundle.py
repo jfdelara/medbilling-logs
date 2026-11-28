@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the published MedBilling Logs site: landing + /export/ + /web/.
+"""Assemble the published Medibrisa MedBilling Logs site: landing + /export/ + /web/.
 
 Copies site/ (Get-the-app page, privacy policy, legacy /export/, root service worker) and
 places public/ at /web/. Cloudflare Pages 308s /web/index.html to /web/, so the CF copy of

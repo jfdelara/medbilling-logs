@@ -1,4 +1,4 @@
-// v9g pick-and-return: ↗ in a Fee code(s) / Dx cell opens MedBilling Fee Desk in pick mode; tapping a code there puts it
+// v9g pick-and-return: ↗ in a Fee code(s) / Dx cell opens Medibrisa Fee Desk in pick mode; tapping a code there puts it
 // straight back into the same cell (append, no duplicates, one Dx per fee code), with the cursor in the cell and a toast.
 // v9n: a single ICD-9 tap never replaces a Dx: beside the first fee code without one, else added after the others (extra Dx), with Undo.
 // Covers: fee from a search result and from a code page, ICD-9 from a search and from the suggested list, append + no
@@ -11,7 +11,7 @@ const LOGS = BASE + 'medbilling-logs/', FD = BASE + 'feedesk/';
 const OUT = process.env.OUT || '/workspace/artifacts/mbl-pick-return';
 // v9l / Fee Desk v36: Logs now asks for the multi-code return (pv=2), so Alberta pick mode shows the multi-code banner
 // (with a Modifiers button); a plain tap still sends one code, which is what this suite checks. See multipick-v9l.test.js.
-const PIN = '48203917', BANNER = 'Picking for MedBilling Logs: tap a code to send it, or ＋ to pick several (up to 10 fee, 10 ICD-9, 10 modifiers)';
+const PIN = '48203917', BANNER = 'Picking for Medibrisa MedBilling Logs: tap a code to send it, or ＋ to pick several (up to 10 fee, 10 ICD-9, 10 modifiers)';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const errors = [];
 const G = '#todayList table.grid';
@@ -76,7 +76,7 @@ async function suite(browser, o, label, touch) {
   await p.waitForTimeout(400);
   await p.screenshot({ path: path.join(OUT, `logs-filled-toast-${label}.png`) });
 
-  // 2. fee code from a code page (Details first, then "Use … in MedBilling Logs"): appended with ", "
+  // 2. fee code from a code page (Details first, then "Use … in Medibrisa MedBilling Logs"): appended with ", "
   fd = await openPick(p, pickBtn(1, 'fee'), touch, cell(1, 'fee'));
   await fdSearch(fd, '03.04A');
   await tapOrClick(fd, '#results .hit[data-code="03.04A"] .pdet', touch);

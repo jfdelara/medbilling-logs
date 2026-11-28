@@ -1,4 +1,4 @@
-// Suite parity v1 (MedBilling Logs): shared bottom tab bar (Favourites first), shared Favourites pane + Manage deep link,
+// Suite parity v1 (Medibrisa MedBilling Logs): shared bottom tab bar (Favourites first), shared Favourites pane + Manage deep link,
 // labelled always-visible "Fee Desk" button, shared Settings block, backup carries Fee Desk favourites, shared top toast,
 // SW cache bump. Synthetic data only. Run: cd /workspace/pwtest && BASE=http://127.0.0.1:PORT/ node <repo>/tests/suite-parity.test.js
 const { chromium } = require('./helpers/cr-welcome');

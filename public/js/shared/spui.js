@@ -1,4 +1,4 @@
-/* Suite parity v1b: shared UI kit for Fee Desk and MedBilling Logs (identical file in both apps: js/shared/spui.js).
+/* Suite parity v1b: shared UI kit for Fee Desk and Medibrisa MedBilling Logs (identical file in both apps: js/shared/spui.js).
    SPUI.SEARCH_PH: the one code-search placeholder (M11, fits at 360). SPUI.chip(): the one chip markup (M14). */
 (function (g) {
   'use strict';

@@ -1,4 +1,4 @@
-/* MedBilling Logs - easy unlock (v9e; default from v9p). The passcode/passphrase always works and stays the root secret.
+/* Medibrisa MedBilling Logs - easy unlock (v9e; default from v9p). The passcode/passphrase always works and stays the root secret.
    - Web / PWA: a passkey with the WebAuthn PRF extension (Safari 18+, Chrome/Edge 116+ with a PRF-capable authenticator).
      The PRF output -> HKDF-SHA-256 -> AES-GCM key that wraps the vault key. Hidden where PRF is unsupported.
    - iOS / Android app: Face ID / Touch ID / fingerprint via @capgo/capacitor-native-biometric: a random wrap key lives in
@@ -17,13 +17,13 @@
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const rnd = n => crypto.getRandomValues(new Uint8Array(n));
-  const aad = m => te.encode('MedBilling Logs easy unlock v1:' + m);
+  const aad = m => te.encode('Medibrisa MedBilling Logs easy unlock v1:' + m);
   async function aesKey(bytes) { return crypto.subtle.importKey('raw', bytes, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
   async function wrap(k, raw, m) { const iv = rnd(12); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad(m) }, k, raw)); return { iv: b64(iv), ct: b64(ct) }; }
   async function unwrap(k, o, m) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv), additionalData: aad(m) }, k, unb64(o.ct))); }
   async function hkdfKey(ikm, salt) {
     const base = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveKey']);
-    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: te.encode('MedBilling Logs passkey PRF wrap v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: te.encode('Medibrisa MedBilling Logs passkey PRF wrap v1') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   }
   const err = (code, msg) => Object.assign(new Error(msg), { code });
 
@@ -65,7 +65,7 @@
   async function enablePasskey(raw) {
     const salt = rnd(32);
     const cred = await navigator.credentials.create({ publicKey: {
-      rp: { name: 'MedBilling Logs', id: location.hostname }, user: { id: rnd(16), name: 'MedBilling Logs unlock', displayName: 'MedBilling Logs (this device)' },
+      rp: { name: 'Medibrisa MedBilling Logs', id: location.hostname }, user: { id: rnd(16), name: 'Medibrisa MedBilling Logs unlock', displayName: 'Medibrisa MedBilling Logs (this device)' },
       challenge: rnd(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' }, timeout: 60000, attestation: 'none',
       extensions: { prf: { eval: { first: salt } } } } });
@@ -94,7 +94,7 @@
     const r = (await V.getEasy()).bio; if (!r) throw err('off', 'Biometric unlock is off.');
     const nb = NB(); if (!nb) throw err('unavail', 'Biometric unlock is not available.');
     let v;
-    try { v = (await nb.getSecureData({ key: K_BIO, reason: 'Unlock MedBilling Logs', title: 'Unlock MedBilling Logs', negativeButtonText: 'Use passcode', fallbackTitle: '' })).value; }
+    try { v = (await nb.getSecureData({ key: K_BIO, reason: 'Unlock Medibrisa MedBilling Logs', title: 'Unlock Medibrisa MedBilling Logs', negativeButtonText: 'Use passcode', fallbackTitle: '' })).value; }
     catch (e) {
       const code = e && (e.code || (e.data && e.data.code)), msg = String(e && e.message || e);
       if (code == 21 || /No protected data/i.test(msg)) { await save({ bio: null }); throw err('gone', 'Your Face ID / fingerprint settings changed, so biometric unlock was turned off. Unlock with your passcode and turn it on again in Settings.'); }

@@ -1,4 +1,4 @@
-// Suite parity v1: shared chrome for Fee Desk and MedBilling Logs (identical file in both apps: js/shared/suite.js).
+// Suite parity v1: shared chrome for Fee Desk and Medibrisa MedBilling Logs (identical file in both apps: js/shared/suite.js).
 // One toast, the bottom tab bar's height (CSS --tbh, so bottom bars and sheets sit above it), the suite wording, and the
 // favourites part of the shared backup. Plain ES module, no build step. Styles: css/shared/suite.css.
 export const WORDS = { fee: 'Fee code', dx: 'Diagnosis (ICD-9)', specialty: 'Specialty', province: 'Province', textSize: 'Text size' };

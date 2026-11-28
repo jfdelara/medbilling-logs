@@ -1,4 +1,4 @@
-// Suite parity v1b (Eng CEO rulings M15/M14/M6/M11) for MedBilling Logs. Synthetic data only.
+// Suite parity v1b (Eng CEO rulings M15/M14/M6/M11) for Medibrisa MedBilling Logs. Synthetic data only.
 // Run: cd /workspace/pwtest && BASE=http://127.0.0.1:PORT/ node <repo>/tests/suite-parity-v1b.test.js
 const { chromium } = require('./helpers/cr-welcome');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');

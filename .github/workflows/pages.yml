@@ -55,7 +55,7 @@ jobs:
           git -C .publish-tmp init
           git -C .publish-tmp checkout -b pages-tmp
           git -C .publish-tmp add -A
-          git -C .publish-tmp -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish assembled MedBilling Logs site"
+          git -C .publish-tmp -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish assembled Medibrisa MedBilling Logs site"
           git -C .publish-tmp remote add origin "$(git remote get-url origin)"
           AUTH=$(git config --get http.https://github.com/.extraheader || true)
           if [ -n "$AUTH" ]; then
