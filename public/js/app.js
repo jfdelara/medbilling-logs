@@ -384,6 +384,31 @@
     undoRec(before, clone(e), note, action);
     if (refDirty) { refDirty = false; await saveSettings(); }
     if (!quiet) await reviewTouch([before, e], `${R.KIND[e.kind] || 'entry'} ${action || 'edit'} after review`);
+    npcCheck(before, e);   // SOMB 2026-11-16: 03.01X/Y/Z daily limits (warning only; the entry is already saved)
+  }
+  // ---- SOMB 2026-11-16 (Med 295), HSC 03.01Z notes 5 and 6: any combination of 03.01X, 03.01Y, 03.01Z (nurse practitioner to
+  // physician consultation) is payable at most 10 per physician per day and 2 per physician per patient per day. Logs only warns:
+  // nothing is blocked and the entry is always saved. Patient = the v9p same-patient grouping (linked rows or the same MRN / PHN).
+  const NPC = new Set(['03.01X', '03.01Y', '03.01Z']), NPC_DAY = 10, NPC_PT = 2;
+  const npcN = e => (e && kindOf(e) !== 'shift' && e.codes || []).filter(c => NPC.has(String(c.c || c.k || '').trim().toUpperCase())).length;
+  function npcCount(day, e) {
+    const list = S.encs.filter(x => kindOf(x) !== 'shift' && R.encDay(x) === day && npcN(x)), pk = ptKeys(list), me = pk.get(e.id);
+    let dayN = 0, ptN = 0; for (const x of list) { const n = npcN(x); dayN += n; if (me && pk.get(x.id) === me) ptN += n; }
+    return { dayN, ptN };
+  }
+  function npcCheck(before, e) {
+    try {
+      const n = npcN(e); if (!n || !S) return null;
+      const day = R.encDay(e); if (before && npcN(before) >= n && R.encDay(before) === day) return null;   // only when 03.01X/Y/Z were added
+      const { dayN, ptN } = npcCount(day, e), when = day === today() ? 'today' : 'on ' + R.fmtDay(day), msgs = [];
+      if (dayN > NPC_DAY) msgs.push(`${dayN} of 03.01X/Y/Z ${when} (Alberta Health pays at most ${NPC_DAY} per physician per day)`);
+      if (ptN > NPC_PT) msgs.push(`${ptN} for this patient ${when} (at most ${NPC_PT} per patient per day)`);
+      if (!msgs.length) return null;
+      const msg = `03.01X/Y/Z limit: ${msgs.join('; ')}. Saved anyway. Check before you claim.`;
+      window.__npcWarn = msg; setTimeout(() => toast(msg, 6000), 350);   // after the save's own toast ("… added")
+      V.appendAudit({ action: 'npc-limit', eid: e.id, note: msg }).catch(() => {});
+      return msg;
+    } catch (er) { return null; }   // a warning must never stop a save
   }
   // defer: keep the photos for a few seconds so Undo can bring the entry back whole (removed on timeout or lock)
   async function deleteEnc(e, note, defer) {
@@ -2668,13 +2693,26 @@
     P.innerHTML = F.paneHtml({ tools: true, hint: true, filter: '', body: '<div id="favList" class="savedlist"></div>', rec: '<div id="favRecent" class="savedlist"></div>', note: 'Your favourites live in Fee Desk on this device; Logs shows the same list. Tap one to add it to the row you last touched.' });
     P.dataset.ready = '1'; $('#favq').addEventListener('input', () => renderFav()); return true;
   }
+  // SOMB 2026-11-16 (Med 295): fee codes Alberta Health deleted. A saved favourite with one of them stays saved (Fee Desk owns the
+  // list; Logs never deletes it) and shows here with a "Code retired" warning instead of silently disappearing.
+  const RETIRED = { '03.05JA': { d: 'Formal, scheduled, multiple health discipline team conference', alt: '03.05JX (in office) or 03.05JZ (hospital inpatients)' },
+    '03.05JC': { d: 'Family conference, acute care / emergency / out-patient / auxiliary hospital / nursing home / AACC or UCC patient', alt: '03.05JY' } };
+  const RETIRED_WHEN = 'November 16, 2026';
+  const retiredOf = c => RETIRED[String(c || '').trim().toUpperCase()] || null;
+  const retiredMsg = c => { const r = retiredOf(c); return r ? `Code retired: ${String(c).trim().toUpperCase()} was removed from the Alberta Schedule of Medical Benefits on ${RETIRED_WHEN}. See ${r.alt}.` : ''; };
+  function retiredFavHtml(st, d, filter) {
+    const q = String(filter || '').toLowerCase().trim(), keys = (st.favs || []).filter(k => k[0] === 'H' && retiredOf(k.slice(2)) && !d.codes[k.slice(2)]);
+    const shown = keys.filter(k => !q || (k.slice(2) + ' ' + retiredOf(k.slice(2)).d).toLowerCase().includes(q)); if (!shown.length) return '';
+    return `<section class="favgrp favretired" data-gid="_retired"><h4 class="fgname">Retired codes (kept in your favourites)</h4><div class="fgbody">` + shown.map(k => { const c = k.slice(2), m = retiredMsg(c);
+      return `<button type="button" class="hit compact retired" data-fk="${esc(k)}" data-retired="${esc(c)}" title="${esc(m)}" aria-label="${esc(c + ', ' + m)}"><span class="ccode code">${esc(c)}</span><span class="cdesc short">${esc(retiredOf(c).d)}</span><span class="rtag" role="note">⚠ Code retired</span><span class="star on" role="button" tabindex="0" data-fav="${esc(k)}" aria-pressed="true" aria-label="Remove from favourites" title="Remove from favourites">★</span></button>`; }).join('') + `<p class="small muted pad rtnote">Alberta Health removed these codes on ${RETIRED_WHEN}. They stay in your favourites until you remove them (★); nothing was deleted.</p></div></section>`;
+  }
   async function renderFav() {
     const F = window.MBFavRow, P = $('#favPane'); if (!P) return;
     if (!F) { P.innerHTML = '<p class="muted pad">Loading…</p>'; return; }
     favPaneInit();
     const d = await favLoad(), st = F.readFavs(window.localStorage);
     const sk = String((S && S.settings && (S.settings.ewDef || {}).skill) || '').toUpperCase(), data = { codes: d.codes, icd: d.icd, fees: FEES, skill: sk };
-    $('#favList').innerHTML = F.listHtml(F.buildRows(st, data), $('#favq').value, st.groups);
+    $('#favList').innerHTML = F.listHtml(F.buildRows(st, data), $('#favq').value, st.groups) + retiredFavHtml(st, d, $('#favq').value);
     // same rule as Fee Desk: the groups hint shows only with 3+ favourites and no groups yet
     const fh = P.querySelector('.fghint'), ng = Array.isArray(st.groups) ? st.groups.length : Object.keys(st.groups || {}).length; if (fh) fh.hidden = !(ng === 0 && st.favs.length >= 3);
     const rec = F.buildRows(st, data, st.recent.slice(0, 12));
@@ -2694,6 +2732,7 @@
     if (t.closest('#expSaved')) { fdOpen(F.fdActionHash('export')); return; }
     if (t.closest('#clearRecent')) { toast('Clear recent codes in Fee Desk', 2600); fdOpen('#/fav'); return; }
     const b = t.closest('button.hit'); if (!b || !S) return;
+    if (b.dataset.retired) { toast(retiredMsg(b.dataset.retired), 6000); return; }   // retired code: warn, do not add it to a row
     const id = favRowId && S.encs.find(x => x.id === favRowId) ? favRowId : null;
     if (!id) { toast('Tap a row on Today first, then pick a favourite', 3000); return; }
     const v = F.pickPayload(b.dataset.insFee, b.dataset.insDx);
@@ -3619,7 +3658,7 @@
     const favN = snap => { try { const a = JSON.parse((snap || {})['mb.favs'] || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
     const ROWS = [['encounters', 'Entries (encounters, calls, arrivals)'], ['photos', 'Photos'], ['audit', 'Audit log records (archive in the file, not restored)'], ['favourites', 'Favourite codes'], ['settings', 'Settings'], ['keys', 'Fee Desk items (favourites, province, specialty)']];
     const needUnlock = () => { if (!S) throw new Error('Unlock Medibrisa MedBilling Logs first, then try again.'); };
-    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261023-url-switch-d', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
+    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261130-url-switch-medibrisa-somb-nov16-data2', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
       exportData: async () => {
         needUnlock(); let b = null;
         const v = await ask({ title: 'Export my data', text: MV.T.passExport + ' Keep the file somewhere safe. The audit log goes in the file as an archive; it is not restored on import.', ok: 'Export', fields: [{ id: 'p', label: 'Passcode' }],
@@ -4214,11 +4253,13 @@
     const box = $('#trackAgain'), list = suggestions(); box.hidden = !list.length; if (!list.length) { box.innerHTML = ''; return; }
     rowData();
     box.innerHTML = `<span class="tal">Track again</span>` + list.map((x, i) => { const p = logsRow(x.c.codes), tip = `Start a timer with ${x.c.codes.length ? x.c.codes.map(c => c.c ? rowAria(logsRow([c])) : icdRow(c.dx, c.dxd).title).join('; ') : 'no codes'}${x.c.fac ? ' at ' + x.c.fac.n : ''}`;
-      return `<span class="tchip${x.fav ? ' fav' : ''}"><button type="button" class="tgo" data-i="${i}" title="${esc(tip)}" aria-label="${esc(tip)}">${p.kind === 'empty' ? '<span class="crow"><span class="crl">(no code)</span></span>' : rowHtml(p)}<small>${x.c.set}</small></button><button type="button" class="tstar" data-i="${i}" aria-label="${x.fav ? 'Remove from' : 'Save to'} favourite code sets">${x.fav ? '★' : '☆'}</button></span>`; }).join('');
+      const rc = x.c.codes.map(c => c.c).filter(retiredOf), rw = rc.length ? ' ' + rc.map(retiredMsg).join(' ') : '';
+      return `<span class="tchip${x.fav ? ' fav' : ''}${rc.length ? ' retired' : ''}"${rc.length ? ` data-retired="${esc(rc.join(','))}"` : ''}><button type="button" class="tgo" data-i="${i}" title="${esc(tip + rw)}" aria-label="${esc(tip + rw)}">${p.kind === 'empty' ? '<span class="crow"><span class="crl">(no code)</span></span>' : rowHtml(p)}<small>${x.c.set}</small>${rc.length ? '<small class="rtag">⚠ Code retired</small>' : ''}</button><button type="button" class="tstar" data-i="${i}" aria-label="${x.fav ? 'Remove from' : 'Save to'} favourite code sets">${x.fav ? '★' : '☆'}</button></span>`; }).join('');
     box.querySelectorAll('.tgo').forEach(b => b.onclick = () => startFrom(list[+b.dataset.i].c));
     box.querySelectorAll('.tstar').forEach(b => b.onclick = () => toggleFav(list[+b.dataset.i].c));
   }
   async function startFrom(c) {
+    { const rc = (c.codes || []).map(x => x.c).filter(retiredOf); if (rc.length) setTimeout(() => toast(rc.map(retiredMsg).join(' ') + ' Started anyway; change the code before you claim.', 6000), 350); }   // retired code in a saved set: warn only
     const now = Date.now(), n = S.encs.filter(x => R.encDay(x) === today() && kindOf(x) === 'enc').length + 1, sh = activeShift();
     const qn = ($('#qName') && $('#qName').value || '').trim(), qm = ($('#qMrn') && $('#qMrn').value || '').trim();
     const e = { id: uid(), kind: 'enc', name: qn, mrn: qm, chart: qm, billingNote: '', label: (!qn && !qm) ? `Encounter ${n}` : '', initials: '', setting: c.set || 'H', facility: c.fac || (sh ? sh.facility : S.settings.curFac) || null, type: '', codes: clone(c.codes), notes: [], segs: [{ s: now, e: null }], status: 'run', photos: [], created: now, updated: now };
