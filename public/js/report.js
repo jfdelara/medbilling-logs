@@ -129,7 +129,7 @@
   // Sunday → Tuesday Dec 27 because Monday was Boxing Day; New Year's Day on a Sunday → Monday Jan 2) is the next weekday that is
   // not already a holiday or a designated day. DES_SEEN lists the designations seen in a published table; the others are expected
   // dates (shown as such in Settings, each can be switched off there).
-  const DES_SEEN = { '2026-12-28': 'AMA “Claiming for after-hours work, December 2025 – December 2026” (GR 1.3): Monday, December 28, 2026, designated holiday for Boxing Day', '2011-12-27': 'Alberta Health AHCIP bulletin GEN 80 (Dec 2011)', '2012-01-02': 'Alberta Health AHCIP bulletin GEN 80 (Dec 2011)' };
+  const DES_SEEN = { '2026-12-28': 'AMA “Claiming for after-hours work, December 2025 – December 2026” and AMA Billing Tip “After-hours work over statutory holidays: December 2026 - December 2027” (GR 1.3): Monday, December 28, 2026, designated holiday for Boxing Day', '2027-12-27': 'AMA Billing Tip “After-hours work over statutory holidays: December 2026 - December 2027” (GR 1.3): Monday, December 27, 2027, designated holiday for Christmas Day', '2027-12-28': 'AMA Billing Tip “After-hours work over statutory holidays: December 2026 - December 2027” (GR 1.3): Tuesday, December 28, 2027, designated holiday for Boxing Day', '2011-12-27': 'Alberta Health AHCIP bulletin GEN 80 (Dec 2011)', '2012-01-02': 'Alberta Health AHCIP bulletin GEN 80 (Dec 2011)' };
   const addD = (k, n) => { const t = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10) + n)); return ymd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); };
   const wdOf = k => dow(+k.slice(0, 4), +k.slice(5, 7), +k.slice(8, 10));
   function designated(y, base) {
