@@ -51,7 +51,7 @@ async function pickFav(p, id, code, w, shot) {
       one: (() => { const ks = [b.querySelector('.ccode'), b.querySelector('.cdesc'), b.querySelector('.star')].map(e => e.getBoundingClientRect()); return ks.every(r => r.top < ks[0].bottom && r.bottom > ks[0].top); })() })));
     console.log(rows.map(r => `${r.h}px ${r.t}`).join('\n'));
     ok(rows.length === 5, `${w}: 5 synthetic favourites listed (${rows.length})`);
-    ok(/^80\.19B \| Myomectomy \| \$308\.65 \| ↔218/.test(rows[0].t), `${w}: row 1 = code · short label · price · ICD-9 chip (${rows[0].t})`);
+    ok(/^80\.19B \| Myomectomy \| \$321\.84 \| ↔218/.test(rows[0].t), `${w}: row 1 = code · short label · price · ICD-9 chip (${rows[0].t})`);
     ok(rows.every(r => r.one), `${w}: code, short label and ★ sit on one line in every row`);
     const chipVis = await p.$$eval('#favList .lchip .code', c => c.every(e => e.scrollWidth <= e.clientWidth + 1));
     ok(chipVis, `${w}: ICD-9 chip codes fully visible`);

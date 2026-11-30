@@ -1,5 +1,5 @@
 // b11 code rows (the owner via Eng, 2026-10-22), rendered by Fee Desk's shared formatRow (public/js/shared/rowfmt.js, vendored):
-//   code(·mods) [+N] · short label (2-3 words) · price · [ICD-9]     e.g. "80.19B Myomectomy $308.65 [218]"; ICD-only rows "[218] Uterine leiomyoma"
+//   code(·mods) [+N] · short label (2-3 words) · price · [ICD-9]     e.g. "80.19B Myomectomy $321.84 [218]"; ICD-only rows "[218] Uterine leiomyoma"
 // with the full description in the tooltip / aria-label (and the detail view). ICD-saved rows must not lead with the diagnosis.
 // Views: track-again / Favourite code-set chips (incl. the '· 218 +1' fix), encounter details "Codes", edit-dialog fee search, ICD-9 suggestions and code chips,
 // entry-window fee menu (Recent) and ICD-9 menu. No button inside a button.
@@ -10,7 +10,7 @@ const URL0 = process.env.URL || 'http://127.0.0.1:18792/medbilling-logs/', PIN =
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; }; const errors = [];
 const G = '#todayList table.grid';
 const FULL = { '80.19B': 'Myomectomy, vaginal', '66.4A': 'Lysis of adhesions', '86.9C': 'Elective Cesarean section' };
-const PRICE = { '80.19B': '308.65', '66.4A': '79.69', '86.9C': '700.19', '03.03A': '25.09' };
+const PRICE = { '80.19B': '321.84', '66.4A': '80.45', '86.9C': '700.19', '03.03A': '25.09' };
 // row text → { code, label, price, dx }, or null when it does not follow the format
 // final API order: codeText(·mods) [+N] label $price [dx]
 const parse = t => { const m = /^([0-9]{2}\.[0-9A-Z]+)((?:·[A-Z0-9]+)*)(?:\s+(\+\d+))?\s+((?:[^\s$\[\]]+\s+){0,2}[^\s$\[\]]+)\s+\$([\d,]+\.\d\d)(?:\s+\[([0-9VE][0-9.]*(?:, [0-9VE][0-9.]*)*)\])?$/.exec(t.replace(/\s+/g, ' ').trim()); return m ? { code: m[1], mods: m[2], extra: m[3] || '', label: m[4], price: m[5], dx: m[6] || null } : null; };
@@ -89,7 +89,7 @@ async function run(browser, vp, L) {
   { // '· 218 +1' bug: a code set whose first line is Dx-only must still lead with its first fee code, no stray separator or +1
     const all = await grab(p, '#trackAgain .tchip .tgo'), r4 = all.find(x => /Start a timer with ICD-9 218/.test(x.tip));
     ok(!!r4, `${L} chips: Dx-first code set (r4) shown (${all.map(x => x.t).join(' | ')})`);
-    if (r4) ok(r4.t.trim() === '80.19B Myomectomy $308.65 [218]', `${L} chips: Dx-first set reads "80.19B Myomectomy $308.65 [218]" (got "${r4.t.trim()}")`);
+    if (r4) ok(r4.t.trim() === '80.19B Myomectomy $321.84 [218]', `${L} chips: Dx-first set reads "80.19B Myomectomy $321.84 [218]" (got "${r4.t.trim()}")`);
     ok(all.every(x => !/^\s*[·+\[]/.test(x.t) && !/· 218|\+1\b/.test(x.t)), `${L} chips: no chip reads '· 218 +1' or leads with a separator/diagnosis`);
   }
   // 2. encounter details (view mode) for row 1
