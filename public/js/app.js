@@ -4259,12 +4259,13 @@
     box.querySelectorAll('.tstar').forEach(b => b.onclick = () => toggleFav(list[+b.dataset.i].c));
   }
   async function startFrom(c) {
-    { const rc = (c.codes || []).map(x => x.c).filter(retiredOf); if (rc.length) setTimeout(() => toast(rc.map(retiredMsg).join(' ') + ' Started anyway; change the code before you claim.', 6000), 350); }   // retired code in a saved set: warn only
     const now = Date.now(), n = S.encs.filter(x => R.encDay(x) === today() && kindOf(x) === 'enc').length + 1, sh = activeShift();
     const qn = ($('#qName') && $('#qName').value || '').trim(), qm = ($('#qMrn') && $('#qMrn').value || '').trim();
     const e = { id: uid(), kind: 'enc', name: qn, mrn: qm, chart: qm, billingNote: '', label: (!qn && !qm) ? `Encounter ${n}` : '', initials: '', setting: c.set || 'H', facility: c.fac || (sh ? sh.facility : S.settings.curFac) || null, type: '', codes: clone(c.codes), notes: [], segs: [{ s: now, e: null }], status: 'run', photos: [], created: now, updated: now };
     const cn = carryFac(e, today());   // v9o
-    await saveEnc(e, 'create', ['Started from a code set (track again)', cn].filter(Boolean).join('. ')); if ($('#qName')) $('#qName').value = ''; if ($('#qMrn')) $('#qMrn').value = ''; tab = 'today'; showTab(); render(); toast(`Started · ${comboLbl(c)}`);
+    await saveEnc(e, 'create', ['Started from a code set (track again)', cn].filter(Boolean).join('. ')); if ($('#qName')) $('#qName').value = ''; if ($('#qMrn')) $('#qMrn').value = ''; tab = 'today'; showTab(); render();
+    const rc = (c.codes || []).map(x => x.c).filter(retiredOf);   // retired code in a saved set: warn only (the set still starts and stays saved)
+    if (rc.length) toast(`Started · ${comboLbl(c)}. ` + rc.map(retiredMsg).join(' ') + ' Change the code before you claim.', 7000); else toast(`Started · ${comboLbl(c)}`);
   }
   async function toggleFav(c) {
     const k = comboKey(c), l = S.settings.favSets || [], i = l.findIndex(f => comboKey(f) === k), txt = c.codes.map(x => x.c + (x.dx ? ' (' + x.dx + ')' : '')).join(', ');
