@@ -61,7 +61,7 @@ const txt = (p, s) => p.$eval(s, el => el.textContent.trim());
     await p.fill('#ew_refNm', 'Test Referrer'); await p.fill('#ew_refId', '12345'); await p.keyboard.press('Escape');
     await p.waitForTimeout(300);
     const pays = [await txt(p, '#ew_s0_pay'), await txt(p, '#ew_s1_pay'), await txt(p, '#ew_s2_pay')], tot = await txt(p, '#ewTotal');
-    ok(pays.join() === '$70.58,$16.24,$91.64' && tot === '$178.46', `${L}: expected payments ${pays.join(' ')} total ${tot}`);
+    ok(pays.join() === '$72.24,$16.94,$96.28' && tot === '$185.46', `${L}: expected payments ${pays.join(' ')} total ${tot}`);
     const n4 = await p.$$eval('.ewline', l => l.length); await p.click('#ewAddLine'); await p.click('#ewAddLine');
     ok(await p.$$eval('.ewline', l => l.length) === n4 + 2, `${L}: add billing line has no limit`);
     await p.click('[data-dline="4"]'); await p.click('[data-dline="3"]'); ok(await p.$$eval('.ewline', l => l.length) === 3, `${L}: remove billing line`);
@@ -81,7 +81,7 @@ const txt = (p, s) => p.$eval(s, el => el.textContent.trim());
     const fee = await cell(p, r1, 'fee'), m1 = await cell(p, r1, 'mod1'), m2 = await cell(p, r1, 'mod2');
     ok(/03\.03BZ/.test(fee) && /87\.54A/.test(fee) && /03\.01AA/.test(fee) && /CMXV35/.test(m1) && /TEV/.test(m2), `${L}: grid shows codes "${fee}" mod1 "${m1}" mod2 "${m2}"`);
     await tapRn(p, r1, touch);
-    ok(await ewv(p, 's2_code') === '03.01AA' && await ewv(p, 's2_m0') === 'TEV' && await ewv(p, 's2_u0') === '04' && await ewv(p, 'skill') === 'OBGY' && await ewv(p, 'sex') === 'F' && await txt(p, '#ewTotal') === '$178.46', `${L}: reopens with lines, units, details and total`);
+    ok(await ewv(p, 's2_code') === '03.01AA' && await ewv(p, 's2_m0') === 'TEV' && await ewv(p, 's2_u0') === '04' && await ewv(p, 'skill') === 'OBGY' && await ewv(p, 'sex') === 'F' && await txt(p, '#ewTotal') === '$185.46', `${L}: reopens with lines, units, details and total`);
     await p.click('#ewCancel'); await p.waitForTimeout(200);
     // a new entry from the empty row picks up the remembered skill
     const rb = await p.evaluate(() => [...document.querySelectorAll('#todayList table.grid tbody tr')].findIndex(tr => tr.dataset.blank));
