@@ -111,7 +111,7 @@ async function desktop(browser) {
   // ---- Facility #: official listing, search by number / name / city
   await p.click(cell(1, 'fno')); await fpkOpen(p); await p.waitForFunction(() => document.querySelectorAll('#fpkList .fpo').length > 5);
   const src = await p.textContent('#fpkSrc');
-  ok(/Alberta Health/.test(src) && /July 2026/.test(src) && /effective 2026-07-01/.test(src) && /411 facilities/.test(src), `${L}: source footnote in the picker ("${src}")`);
+  ok(/Alberta Health/.test(src) && /October 2026/.test(src) && /effective 2026-10-02/.test(src) && /412 facilities/.test(src), `${L}: source footnote in the picker ("${src}")`);
   await p.keyboard.type('44'); await p.waitForTimeout(150); const r44 = await items(p);
   ok(r44[0].startsWith('44 ' + UAH), `${L}: number search: "44" → ${r44[0]}`);
   await p.keyboard.press('Enter'); await fpkShut(p); await settle(p);
@@ -202,7 +202,7 @@ async function desktop(browser) {
   // ---- Settings: favourites, recent, functional centre favourites
   await settingsTab(p); await p.locator('#fpCard').scrollIntoViewIfNeeded();
   const st = await p.evaluate(() => [document.querySelector('#fnoFavList').textContent, document.querySelector('#fnoRecList').textContent, [...document.querySelectorAll('#fcenFavList .chipbtn.on')].map(b => b.textContent).join(','), document.querySelector('#fpSrc').textContent]);
-  ok(/44/.test(st[0]) && /University Of Alberta Hospital/.test(st[0]) && /394|99999|Chinook/.test(st[1]) && /MED/.test(st[2]) && /411 facilities/.test(st[3]), `Settings: favourite facilities (${st[0].slice(0, 50)}…), recent, ★ MED, source`);
+  ok(/44/.test(st[0]) && /University Of Alberta Hospital/.test(st[0]) && /394|99999|Chinook/.test(st[1]) && /MED/.test(st[2]) && /412 facilities/.test(st[3]), `Settings: favourite facilities (${st[0].slice(0, 50)}…), recent, ★ MED, source`);
   await p.click('#fnoFavAdd'); await fpkOpen(p); await p.keyboard.type('royal alex'); await p.waitForTimeout(150); await p.keyboard.press('Enter'); await fpkShut(p); await p.waitForTimeout(300);
   ok(/Royal Alexandra Hospital/.test(await p.textContent('#fnoFavList')), 'Settings: Add… puts a facility in the favourites');
   await p.click('#fnoFavList [data-unfav="43"]'); await p.waitForTimeout(200); ok(!/Royal Alexandra/.test(await p.textContent('#fnoFavList')), 'Settings: Remove takes it out again');

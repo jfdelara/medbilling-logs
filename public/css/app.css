@@ -1238,3 +1238,7 @@ body.locked.sp{padding-bottom:0!important}
   #favPane .hit.compact .lnks:has(.lchip[data-lk]){flex-wrap:wrap;row-gap:2px;column-gap:3px;min-width:min-content!important;max-width:none;align-content:center}
   #favPane .hit.compact .lnks:has(.lchip[data-lk] ~ .lchip[data-lk] ~ .lchip[data-lk]){min-width:4.7rem!important}
 }
+/* SOMB 2026-11-16: retired fee codes kept in favourites / code sets show a warning tag */
+.rtag { display: inline-block; margin-left: .4em; padding: 0 .35em; border-radius: 4px; background: #fff4e0; color: #7a4100; font-size: .8em; font-weight: 600; white-space: nowrap; }
+.hit.retired .cdesc { opacity: .75; }
+.favretired .rtnote { margin: .25em 0 0; }

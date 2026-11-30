@@ -27,7 +27,7 @@
     dTitle: 'Import my data', merge: 'Merge: add what is in the file to what is here (nothing here is removed)',
     replace: 'Replace: make this device match the file (data here that is not in the file is removed)',
     sure: 'I understand Replace removes data on this device that is not in the file.', go: 'Import', cancel: 'Cancel', close: 'Close',
-    shareTitle: a => `${APPS[a] || 'MedBilling'}: my data`,
+    shareTitle: a => `${APPS[a] || 'Medibrisa'}: my data`,
     reading: 'Checking the file…', none: 'No file chosen.',
     // used only by apps whose file is locked with a passcode (Logs); Fee Desk files are not locked, so it shows none of these
     passExport: 'Enter your passcode. Entries, photos and settings in the file are locked with it. To import the file at the new address you will need this same passcode, even if you choose a different passcode there.',

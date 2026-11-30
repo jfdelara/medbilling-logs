@@ -171,9 +171,11 @@ async function decrypt(page, env, pass) { return page.evaluate(async ([vb, p]) =
     const G = await F.context().newPage(); await G.goto(URL); await G.waitForTimeout(800);
     ok(await G.isVisible('#mvBanner'), `[${w}] shows again in a new session (new tab)`);
   }
-  const fd = '/workspace/feedesk/public';
-  ok(fs.readFileSync(path.join(__dirname, '../public/js/shared/move.js'), 'utf8') === fs.readFileSync(fd + '/js/shared/move.js', 'utf8') || !fs.existsSync(fd), 'parity: move.js byte-identical to Fee Desk');
-  ok(fs.readFileSync(path.join(__dirname, '../public/css/shared/move.css'), 'utf8') === fs.readFileSync(fd + '/css/shared/move.css', 'utf8') || !fs.existsSync(fd), 'parity: move.css byte-identical to Fee Desk');
+  // Fee Desk web root to compare with (FEEDESK_PUBLIC, e.g. a delara-medbilling checkout's site/); skipped only when that file is absent
+  const fd = process.env.FEEDESK_PUBLIC || '/workspace/feedesk/public', same = f => !fs.existsSync(path.join(fd, f)) || fs.readFileSync(path.join(__dirname, '../public', f), 'utf8') === fs.readFileSync(path.join(fd, f), 'utf8');
+  if (!fs.existsSync(path.join(fd, 'js/shared/move.js'))) console.log(`NOTE parity: no Fee Desk copy at ${fd}; set FEEDESK_PUBLIC to compare`);
+  ok(same('js/shared/move.js'), 'parity: move.js byte-identical to Fee Desk');
+  ok(same('css/shared/move.css'), 'parity: move.css byte-identical to Fee Desk');
   ok(errors.length === 0, 'no page errors ' + errors.slice(0, 3).join(' | '));
   await browser.close(); console.log(fails ? `FAILED ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.log('FAIL crashed ' + e.stack); process.exit(1); });

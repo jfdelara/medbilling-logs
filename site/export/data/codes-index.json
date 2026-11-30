@@ -3,10 +3,10 @@
   {
    "id": "AB",
    "name": "Alberta",
-   "n": 2491,
+   "n": 2496,
    "title": "Schedule of Medical Benefits (SOMB)",
-   "eff": "Effective 2026-04-01",
-   "credit": "Source: Alberta Health, Schedule of Medical Benefits (SOMB), effective 2026-04-01. Contains information licensed under the Open Government Licence – Alberta. Fees shown are SOMB base rates; modifiers and fee skills are not applied."
+   "eff": "Effective 2026-11-16",
+   "credit": "Source: Alberta Health, Schedule of Medical Benefits (SOMB), effective 2026-11-16. Contains information licensed under the Open Government Licence – Alberta. Fees shown are SOMB base rates; modifiers and fee skills are not applied."
   },
   {
    "id": "MB",
@@ -23,15 +23,6 @@
    "title": "MCP Medical Payment Schedule",
    "eff": "Effective 1 October 2026",
    "credit": "© Government of Newfoundland and Labrador. Reproduced for reference; not an official version."
-  },
-  {
-   "id": "NS",
-   "name": "Nova Scotia",
-   "held": true,
-   "n": 0,
-   "title": "Approval pending",
-   "eff": "",
-   "credit": "Code lookup unavailable until permission is granted; type codes manually and confirm them in the official MSI Physician’s Manual."
   },
   {
    "id": "SK",
@@ -56,6 +47,15 @@
    "title": "Payment Schedule",
    "eff": "Effective 1 April 2026",
    "credit": "© Government of Yukon 2026. Reproduced for non-commercial reference; not an official version."
+  },
+  {
+   "id": "NS",
+   "name": "Nova Scotia",
+   "held": true,
+   "n": 0,
+   "title": "Approval pending",
+   "eff": "",
+   "credit": "Code lookup unavailable until permission is granted; type codes manually and confirm them in the official MSI Physician’s Manual."
   }
  ]
 }
