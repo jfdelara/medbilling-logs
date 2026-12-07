@@ -33,7 +33,8 @@
     var n = opts.now != null ? opts.now : nowMs();
     return n >= cut;
   }
-  function frozen() { return isWebPreviewPath() && expired(); }
+  function ownerOk() { return !!(g.MBOwner && g.MBOwner.hasAccess && g.MBOwner.hasAccess()); }
+  function frozen() { return isWebPreviewPath() && expired() && !ownerOk(); }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -95,14 +96,19 @@
     });
     inner.appendChild(exp);
     inner.appendChild(el('p', 'wp-muted', 'Unlock if asked. Export saves an encrypted backup of what this browser stored. Medibrisa cannot recover a lost passcode.'));
+    var ownerWrap = el('div', 'wp-owner'); ownerWrap.id = 'wpOwnerForm';
+    inner.appendChild(ownerWrap);
     box.appendChild(inner);
     document.body.insertBefore(box, document.body.firstChild);
+    if (g.MBOwner && g.MBOwner.mountForm) {
+      g.MBOwner.mountForm(ownerWrap, { inputId: 'wpOwnerCode', label: 'Owner code', onGranted: function () { apply(); } });
+    }
   }
 
   function apply() {
     if (!isWebPreviewPath()) return;
     document.documentElement.classList.add('wp-preview');
-    var dead = expired();
+    var dead = expired() && !ownerOk();
     document.documentElement.classList.toggle('wp-expired', dead);
     var ban = document.getElementById('wpBanner'); if (ban) ban.remove();
     var ex = document.getElementById('wpExpired'); if (ex) ex.remove();

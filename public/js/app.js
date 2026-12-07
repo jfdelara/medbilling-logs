@@ -3658,7 +3658,7 @@
     const favN = snap => { try { const a = JSON.parse((snap || {})['mb.favs'] || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
     const ROWS = [['encounters', 'Entries (encounters, calls, arrivals)'], ['photos', 'Photos'], ['audit', 'Audit log records (archive in the file, not restored)'], ['favourites', 'Favourite codes'], ['settings', 'Settings'], ['keys', 'Fee Desk items (favourites, province, specialty)']];
     const needUnlock = () => { if (!S) throw new Error('Unlock Medibrisa MedBilling Logs first, then try again.'); };
-    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261207-url-switch-gen163-holiday-pay', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
+    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261207-url-switch-owner-code', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
       exportData: async () => {
         needUnlock(); let b = null;
         const v = await ask({ title: 'Export my data', text: MV.T.passExport + ' Keep the file somewhere safe. The audit log goes in the file as an archive; it is not restored on import.', ok: 'Export', fields: [{ id: 'p', label: 'Passcode' }],
