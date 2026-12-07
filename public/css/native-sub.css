@@ -1,0 +1,15 @@
+/* Subscription gate (see js/native-sub.js) */
+.mbsub-gate{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+.mbsub-box{background:#fff;color:#1f2933;max-width:460px;width:100%;border-radius:16px;padding:22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25);font:16px/1.5 -apple-system,system-ui,sans-serif}
+.mbsub-box h2{margin:0 0 6px;font-size:1.3rem}.mbsub-box ul{padding-left:20px;margin:8px 0 14px}
+.mbsub-plan{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:0;background:var(--mbsub-color,#0f766e);color:#fff;font:inherit}
+.mbsub-plan b,.mbsub-plan span{display:block}.mbsub-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mbsub-row button{flex:1;padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1f2933;font:inherit}
+.mbsub-fine{font-size:.82rem;color:#64748b}.mbsub-msg{color:#b91c1c}.mbsub-box a{color:var(--mbsub-color,#0f766e)}
+.mbsub-owner{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0}
+.mbsub-owner .mbowner-lab{display:block;font-size:.9rem;margin:0 0 6px;color:#334155}
+.mbowner-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:stretch}
+.mbowner-row input{flex:1;min-width:12rem;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;text-transform:uppercase;letter-spacing:.04em}
+.mbowner-go{padding:10px 14px;border-radius:10px;border:0;background:var(--mbsub-color,#0f766e);color:#fff;font:700 .9rem/1.2 inherit;cursor:pointer;min-height:40px}
+.mbowner-ok{color:#115e59;font-size:.9rem;margin:6px 0}
+.mbowner-msg{color:#b91c1c;font-size:.85rem;margin:4px 0 0;min-height:1.2em}

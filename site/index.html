@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Medibrisa MedBilling Logs · Get the app</title>
 <meta name="description" content="Medibrisa MedBilling Logs: a private, offline time and billing log for physicians, on your iPhone and iPad.">
@@ -32,6 +32,16 @@ li{margin:6px 0}
 .note{margin-top:18px;font-size:.9rem;color:var(--muted)}
 .note a{color:var(--teal-d)}
 .price{margin-top:20px;font-size:.95rem;color:var(--muted)}
+.owner{margin-top:22px;padding-top:16px;border-top:1px solid #e2e8f0;text-align:left;max-width:460px;margin-left:auto;margin-right:auto}
+.owner h2{font-size:1.05rem;margin:0 0 6px}
+.owner p{margin:0 0 8px;font-size:.9rem;color:var(--muted)}
+.mbowner-lab{display:block;font-size:.88rem;margin:0 0 4px;color:var(--ink)}
+.mbowner-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:stretch}
+.mbowner-row input{flex:1;min-width:12rem;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;text-transform:uppercase;letter-spacing:.04em}
+.mbowner-go{padding:10px 14px;border-radius:10px;border:0;background:var(--teal);color:#fff;font:700 .9rem/1.2 inherit;cursor:pointer;min-height:40px}
+.mbowner-ok{color:var(--teal-d);font-size:.9rem;margin:6px 0}
+.mbowner-msg{color:#b91c1c;font-size:.85rem;margin:4px 0 0;min-height:1.2em}
+#landOwnerGo{margin-top:10px}
 footer{text-align:center;font-size:.85rem;color:var(--muted);padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 footer a{color:var(--teal-d)}
 </style>
@@ -45,14 +55,20 @@ footer a{color:var(--teal-d)}
 <p class="lead">A private, offline time and billing log for physicians: encounter times, time on site, call-backs, fee codes, photos and reports.</p>
 <span class="soon">App Store: coming soon</span>
 <span class="soon">Google Play: coming soon</span>
-<p><a href="https://logs.medibrisa.com/web/">Open in your browser</a></p>
-<p>Free web preview until May 23, 2027.</p>
+<p><a class="btn" href="web/">Open in your browser</a></p>
+<p>Free web preview until May 23, 2027. No subscription is needed in the browser until then.</p>
 <ul>
 <li>Entries are encrypted on your device, behind a passcode</li>
 <li>Works offline, with no account</li>
 <li>Look up a code in Medibrisa Fee Desk and place it on a log row</li>
 </ul>
-<p class="price">3 months free, then CA$14.99 a month or CA$129.99 a year. Cancel anytime.</p>
+<p class="price">iPhone, iPad and Android apps: 3 months free, then CA$14.99 a month or CA$129.99 a year. Cancel anytime.</p>
+<div class="owner">
+<h2>Owner code</h2>
+<p>If this page or the app asks you to pay or redeem a code, enter a Medibrisa owner code (MEDI-XXXX-XXXX-XXXX). It unlocks full access on this device and does not change encryption or the app passcode.</p>
+<div id="landOwnerForm"></div>
+<p id="landOwnerGo" hidden><a class="btn" href="web/">Continue to Medibrisa MedBilling Logs</a></p>
+</div>
 <p class="note">Used the web version on this device before? Your logs are still here. <a href="export/">Open the old version to back up your logs</a> before 31 December 2026, then restore the backup in the app.</p>
 </div>
 </main>
@@ -60,5 +76,6 @@ footer a{color:var(--teal-d)}
 <p><a href="privacy.html">Privacy Policy</a> · <a href="mailto:admin@medibrisa.com">Support: admin@medibrisa.com</a> · <a href="https://medibrisa.com/apps/">More Medibrisa apps</a></p>
 <p>A personal log, not the patient&rsquo;s medical record. &copy; 2026 Medibrisa Software Ltd.</p>
 </footer>
+<script src="web/js/owner-code.js"></script>
 </body>
 </html>

@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/shared/spui.css">
 <link rel="stylesheet" href="css/shared/move.css">
 <link rel="stylesheet" href="css/web-preview.css">
+<link rel="stylesheet" href="css/native-sub.css">
 </head>
 <body class="locked">
 <section id="lock" class="lock" aria-label="Locked">
@@ -264,6 +265,11 @@
         <label class="chk small" id="euPinL" hidden><input type="checkbox" id="euPinOn"> <span>Quick PIN (4–6 digits; erased after 5 wrong tries)</span></label>
         <p class="small muted" id="euInfo"></p>
       </div>
+    </div>
+    <div class="card" id="ownerCard">
+      <h3>Owner access</h3>
+      <p class="small muted">A Medibrisa owner code (MEDI-XXXX-XXXX-XXXX) grants full access on this device: no trial lock and no subscription. It does not replace your passcode and does not change encryption. Medibrisa Software Ltd.</p>
+      <div id="ownerForm"></div>
     </div>
     <div class="card" id="bkCard">
       <h3>Backups</h3>
@@ -1256,6 +1262,9 @@
 <script src="js/shared/spui.js"></script>
 <script src="js/move-config.js"></script>
 <script src="js/shared/move.js"></script>
+<script src="js/owner-code.js"></script>
+<script src="js/mbsub-config.js"></script>
+<script src="js/native-sub.js"></script>
 <script src="js/web-preview.js"></script>
 <script src="js/app.js"></script>
 <script src="clinical-resources/cr-registry.js"></script>

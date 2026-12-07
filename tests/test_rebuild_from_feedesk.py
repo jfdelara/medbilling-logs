@@ -74,6 +74,8 @@ class CfBundle(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(out, 'export', 'index.html')))
         web = open(os.path.join(out, 'web', 'index.html'), encoding='utf-8').read()
         self.assertIn('js/web-preview.js', web)
+        self.assertIn('js/owner-code.js', web)
+        self.assertTrue(os.path.exists(os.path.join(out, 'web', 'js', 'owner-code.js')))
         self.assertIn('feedesk.medibrisa.com/web/', web)
         self.assertIn('redirected', open(os.path.join(out, 'web', 'sw.js'), encoding='utf-8').read())
         self.assertNotIn('redirected', open(os.path.join(out, 'sw.js'), encoding='utf-8').read())
