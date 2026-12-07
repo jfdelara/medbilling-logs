@@ -41,14 +41,21 @@ x = b('2027-03-18T16:00:00-06:00'); ok(x.batch === '2027-03-25' && x.rolled, 'Th
 ok(C.edm(T('2027-03-14T08:30:00Z')).h === 2, 'Sun Mar 14, 2027 2:30 AM exists (no skipped hour)');
 ok(C.at('2027-07-01', 12, 0) === T('2027-07-01T18:00:00Z') && C.at('2026-12-01', 16, 0) === T('2026-12-01T22:00:00Z'), 'wall clock → timestamp uses UTC-6 in winter and summer');
 // 5. holidays: a pay Friday that is a stat holiday is flagged, never moved
-x = b('2026-12-17T15:00:00-06:00'); ok(x.pay === '2026-12-25' && x.flags.some(f => f.k === 'pay-holiday' && /Christmas/.test(f.name)), `batch Thu Dec 17, 2026 → pay Fri Dec 25 flagged as Christmas Day, date kept (${x.pay})`);
-ok(C.noteFor(x).includes('Christmas Day') && C.noteFor(x).includes('not guessed'), 'the note says the pay date is a holiday and that it is not guessed');
+// 5a. GEN 163 (Dec 4, 2026) published holiday schedule: Dec 11–17 → Mon Dec 28, 2026; Dec 18–31 → Fri Jan 8, 2027; no pay Jan 1
+x = b('2026-12-17T15:00:00-06:00'); ok(x.pay === '2026-12-28' && x.usualPay === '2026-12-25' && /GEN 163/.test(x.published) && !x.flags.some(f => f.k === 'pay-holiday'), `batch Thu Dec 17, 2026 → published pay Mon Dec 28 (GEN 163), not Christmas Day (${x.pay})`);
+ok(C.noteFor(x).includes('Expected pay Mon Dec 28, 2026') && C.noteFor(x).includes('GEN 163') && C.noteFor(x).includes('instead of Fri Dec 25, 2026') && !C.noteFor(x).includes('not guessed'), 'the note cites GEN 163 and the moved date');
+x = b('2026-12-10T15:00:00-06:00'); ok(x.pay === '2026-12-18' && !x.published && !x.flags.length, 'batch Thu Dec 10, 2026 → Fri Dec 18 (unchanged; GEN 163 ARP table agrees)');
+x = b('2026-12-17T16:00:00-06:00'); ok(x.batch === '2026-12-24' && x.rolled && x.pay === '2027-01-08' && C.noteFor(x).includes('office is closed'), 'approved Thu Dec 17 4:00 PM → batch Dec 24, published pay Fri Jan 8, 2027, closure noted');
+x = b('2026-12-31T10:00:00-06:00'); ok(x.pay === '2027-01-08' && /GEN 163/.test(x.published) && !x.flags.some(f => f.k === 'pay-holiday'), 'batch Thu Dec 31, 2026 → Fri Jan 8, 2027 (GEN 163)');
+x = b('2027-01-07T10:00:00-06:00'); ok(x.pay === '2027-01-15' && !x.published, 'batch Thu Jan 7, 2027 → Fri Jan 15 (regular processing resumes)');
+x = b('2025-12-18T15:00:00-07:00'); ok(x.pay === '2025-12-26' && !x.published && x.flags.some(f => f.k === 'pay-holiday' && /Boxing/.test(f.name)), 'a holiday pay Friday with no published schedule is still flagged, never moved (Dec 26, 2025)');
+ok(C.noteFor(x).includes('not guessed'), 'without a published date the note still says it is not guessed');
 x = b('2027-03-18T15:00:00-06:00'); ok(x.pay === '2027-03-26' && x.flags.some(f => f.k === 'pay-holiday' && /Good Friday/.test(f.name)), `batch Thu Mar 18, 2027 → pay Fri Mar 26 = Good Friday (Easter is Mar 28, 2027), flagged (${x.pay})`);
-x = b('2026-12-24T15:00:00-06:00'); ok(x.pay === '2027-01-01' && x.flags.some(f => f.k === 'pay-holiday' && /New Year/.test(f.name)), 'batch Thu Dec 24, 2026 → pay Fri Jan 1, 2027 = New Year\'s Day, flagged');
+x = b('2026-12-24T15:00:00-06:00'); ok(x.pay === '2027-01-08' && x.usualPay === '2027-01-01' && !x.flags.some(f => f.k === 'pay-holiday'), 'batch Thu Dec 24, 2026 → GEN 163 pay Fri Jan 8, 2027 (no payment on New Year\'s Day)');
 x = b('2027-11-11T10:00:00-06:00'); ok(x.batch === '2027-11-11' && x.flags.some(f => f.k === 'batch-holiday' && /Remembrance/.test(f.name)), 'batch Thursday Nov 11, 2027 = Remembrance Day: flagged, batch kept');
 x = b('2026-10-22T15:00:00-06:00'); ok(!x.flags.length, 'an ordinary week has no flags');
 x = b('2027-06-24T15:00:00-06:00'); ok(x.pay === '2027-07-02' && !x.flags.some(f => f.k === 'pay-holiday'), 'Fri Jul 2, 2027 (Canada Day is Thu Jul 1; the designated day is not a Friday) → not flagged unless it is a holiday');
-x = C.batchFor(T('2026-12-17T15:00:00-06:00'), null); ok(!x.flags.length, 'without a holiday list nothing is flagged (no guessing)');
+x = C.batchFor(T('2026-12-10T15:00:00-06:00'), null); ok(!x.flags.length, 'without a holiday list nothing is flagged (no guessing)');
 // 6. permissions (default off; submit needs view)
 const s0 = C.seatsOf({ seats: { providers: [{ id: 'p0', name: 'Dr A' }, { id: 'p1', name: 'Dr B' }], staff: [{ id: 's1', name: 'Clerk' }] } });
 ok(!C.can(s0, 's1', 'p0', 'view') && !C.can(s0, 's1', 'p0', 'submit'), 'staff: no view, no submit by default');

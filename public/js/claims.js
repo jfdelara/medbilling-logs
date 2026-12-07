@@ -4,10 +4,22 @@
    Rules (the owner, 2026-10-15, following H-Link): processing Tuesday to Thursday, submission cutoff Thursday 4:30 PM
    (America/Edmonton), payment the following Friday. Provider approvals close 30 minutes earlier (Thursday 4:00 PM); an
    approval at or after 4:00 PM Thursday rolls to the next Thursday's batch. A pay Friday (or a batch Thursday) that is a
-   statutory / designated holiday is flagged, never moved: Alberta Health publishes the actual schedule. */
+   statutory / designated holiday is flagged; a pay date is moved only when an Alberta Health bulletin has published the
+   actual date (PUBLISHED_PAY below, e.g. GEN 163, Dec 4, 2026: 2026/2027 holiday claim processing and payment schedule). */
 (function (global) {
   'use strict';
   const RULES = { tz: 'America/Edmonton', batchWd: 4, approveH: 16, approveM: 0, submitH: 16, submitM: 30, payLagDays: 8, procFrom: 2, procTo: 4 };
+  // Expected payment dates published by Alberta Health, keyed by batch Thursday. Source: AHCIP bulletin GEN 163 (Dec 4, 2026),
+  // "2026/2027 Holiday Claim Processing and Payment Schedule": office closed Thu Dec 24, 2026 – Fri Jan 1, 2027 (H-Link still
+  // accepts claims; no Statements of Assessment / Account during the closure); claims received and assessed Dec 11–17, 2026 →
+  // Mon Dec 28, 2026; Dec 18–31, 2026 → Fri Jan 8, 2027; no payment on Fri Jan 1, 2027.
+  const GEN163 = 'Alberta Health bulletin GEN 163 (Dec 4, 2026)';
+  const CLOSED163 = 'The Alberta Health claims office is closed Dec 24, 2026 – Jan 1, 2027: H-Link still accepts claims, but no statements are produced until it reopens.';
+  const PUBLISHED_PAY = {
+    '2026-12-17': { pay: '2026-12-28', src: GEN163, note: '' },
+    '2026-12-24': { pay: '2027-01-08', src: GEN163, note: CLOSED163 },
+    '2026-12-31': { pay: '2027-01-08', src: GEN163, note: CLOSED163 }
+  };
   const pad = n => String(n).padStart(2, '0');
   const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -46,11 +58,13 @@
     return batchOf(thu, holName, rolled);
   }
   function batchOf(thu, holName, rolled) {
-    const pay = addDays(thu, RULES.payLagDays), procFrom = addDays(thu, RULES.procFrom - RULES.batchWd), hn = holName || (() => '');
+    const usual = addDays(thu, RULES.payLagDays), pub = PUBLISHED_PAY[thu], pay = pub ? pub.pay : usual;
+    const procFrom = addDays(thu, RULES.procFrom - RULES.batchWd), hn = holName || (() => '');
     const flags = [];
-    const ph = hn(pay); if (ph) flags.push({ k: 'pay-holiday', day: pay, name: ph, txt: `Expected pay date ${dayTxt(pay)} is ${ph}. Alberta Health may pay on another day: check the AHCIP payment schedule (not guessed here).` });
+    if (pub) flags.push({ k: 'pay-published', day: pay, usual, src: pub.src, txt: `Holiday payment schedule: ${pub.src} sets the expected pay date for this batch to ${dayTxt(pay)}` + (pay !== usual ? ` (instead of ${dayTxt(usual)}).` : '.') + (pub.note ? ' ' + pub.note : '') });
+    const ph = pub ? '' : hn(pay); if (ph) flags.push({ k: 'pay-holiday', day: pay, name: ph, txt: `Expected pay date ${dayTxt(pay)} is ${ph}. Alberta Health may pay on another day: check the AHCIP payment schedule (not guessed here).` });   // a published date (e.g. GEN 163's Mon Dec 28, 2026, the designated Boxing Day) is Alberta Health's own choice: not flagged
     const th = hn(thu); if (th) flags.push({ k: 'batch-holiday', day: thu, name: th, txt: `Batch Thursday ${dayTxt(thu)} is ${th}. H-Link processing may differ that week: check the H-Link / AHCIP schedule (not guessed here).` });
-    return { batch: thu, closeAt: at(thu, RULES.approveH, RULES.approveM), submitAt: at(thu, RULES.submitH, RULES.submitM), pay, procFrom, rolled: !!rolled, flags,
+    return { batch: thu, usualPay: usual, published: pub ? pub.src : '', closeAt: at(thu, RULES.approveH, RULES.approveM), submitAt: at(thu, RULES.submitH, RULES.submitM), pay, procFrom, rolled: !!rolled, flags,
       weekTxt: rangeTxt(procFrom, thu), batchTxt: dayTxt(thu), payTxt: dayTxt(pay) };
   }
   // one plain sentence for the row / toast
@@ -112,6 +126,6 @@
     });
     return { thu, from, batch: b, rows, rangeTxt: rangeTxt(from, thu) };
   }
-  global.MBClaims = { RULES, edm, at, addDays, wdOf, dayTxt, shortDay, rangeTxt, batchFor, batchOf, noteFor, openBatch, APPROVE_TXT, SUBMIT_TXT,
+  global.MBClaims = { PUBLISHED_PAY, RULES, edm, at, addDays, wdOf, dayTxt, shortDay, rangeTxt, batchFor, batchOf, noteFor, openBatch, APPROVE_TXT, SUBMIT_TXT,
     seatsOf, isProvider, permOf, can, setPerm, provOfEntry, queued, missingOf, stateOf, sexMissing, warnOf, weekReport };
 })(typeof window !== 'undefined' ? window : globalThis);
