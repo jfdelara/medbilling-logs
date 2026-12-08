@@ -8,8 +8,8 @@ const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
 const land = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
 const PLACEHOLDER = 'MEDI-XXXX-XXXX-XXXX';
-const SALT = '8cbdc092dff936f7bbf5327b24381531';
-const HASH = '36a47458b18510ffdbe9835ba27ccc2a98e8587105fc4a72f3c7ea410fa98465';
+const SALT = '01598bf3f09091063e4f5e1b45eea433';
+const HASH = 'dcaec346267add29868b1c4fd5cb41ec379dbaccc472ff4b4f4cfd7183ad787f';
 const REALISH = /MEDI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/g;
 function plaintextCodes(s) {
   return (String(s).match(REALISH) || []).filter(c => c !== PLACEHOLDER);

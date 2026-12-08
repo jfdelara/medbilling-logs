@@ -1,0 +1,18 @@
+{
+  "appId": "ca.jfdelara.mblogs",
+  "appName": "Medibrisa MedBilling Logs",
+  "webDir": "public",
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "zoomEnabled": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "zoomEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

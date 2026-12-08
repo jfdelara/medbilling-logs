@@ -94,10 +94,10 @@ const M = p => p.evaluate(() => { const R = el => { if (!el) return null; const 
     // b11: the new Sex column is the only tablet change (same treatment as the v9x Claim column); on phones (≤ 480 px) the b11
     // phone-fit sheet (the owner, 2026-10-19: half-size rows, content-sized columns) replaces the v9p layout, so check that instead
     if (m.cols.sex != null) { m.sw -= m.cols.sex; delete m.cols.sex; }
-    // spec: public/js/app.js:34-38 (phone ≤ 480 px → html.phonefit, --g-h = max(20, round(40 × 0.5)) = 20 px); table narrower than v9p
+    // spec: public/js/app.js: phone ≤ 480 px → html.phonefit, rows at least 24 px with 16 px editors
     if (w <= 480) {
       const pf = await p.evaluate(() => [document.documentElement.classList.contains('phonefit'), getComputedStyle(document.documentElement).getPropertyValue('--g-h').trim()]);
-      ok(pf[0] && pf[1] === '20px' && m.sw < b.sw, `${vp}: b11 phone-fit sheet replaces the v9p layout (rows ${pf[1]}, table ${m.sw}px < v9p ${b.sw}px)`);
+      ok(pf[0] && parseFloat(pf[1]) >= 24 && m.sw < b.sw, `${vp}: compact phone sheet (rows ${pf[1]}, table ${m.sw}px < v9p ${b.sw}px)`);
       await ctx.close(); continue;
     }
     // v9x: ±1 px (sub-pixel), and the first tab button is narrower because there is a new Claims tab (its left / top / bottom stay)
