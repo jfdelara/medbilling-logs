@@ -2,7 +2,7 @@
 :root{--spreadsheet:1;--teal:#1e8078;--teal-d:#17605a;--teal-l:#d8f7f0;--teal-m:#6eb0a8;--teal-b:#5ca69e;--bg:#f2f4f6;--card:#fff;--ink:#1f2933;--muted:#5b6b7d;--line:#e1e6eb;--fee:#e2681e;--fee-t:#8a3510;--fee-l:#f29e6e;--fee-b:#ee8c52;--fee-on:#5a2106;--warn:#a1500d;--danger:#ac1c1c;--danger-l:#da8080;--danger-b:#d46c6c;--danger-on:#450a0a;--on:#0b3d38;--ghost-b:#6aaca5;--r:10px;--bar:88px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
+body{margin:0;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit}
 input,select,textarea{font-size:16px}
 a{color:var(--teal-d)}
@@ -90,7 +90,7 @@ dialog::backdrop{background:rgba(15,23,42,.35)}
 .dlg h3{font-size:1rem}
 .segrow{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;align-items:end;margin:3px 0}
 .segrow label{font-size:.74rem;color:var(--muted)}
-.segrow input{width:100%;padding:4px 5px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;min-height:34px}
+.segrow input{width:100%;padding:4px 5px;border:1px solid var(--line);border-radius:8px;font-size:16px;min-height:34px}
 .segrow .x{min-height:34px;min-width:34px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--danger)}
 .dlgbtns{display:flex;gap:6px;align-items:center;margin-top:8px}.dlgbtns span{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(var(--bar) + 10px);transform:translateX(-50%);background:#2b3a45;color:#fff;padding:6px 12px;border-radius:999px;font-size:.84rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw;text-align:center}
@@ -110,7 +110,7 @@ body.locked .lock{display:flex;min-height:100vh;min-height:100dvh;align-items:ce
 .lockbox img{border-radius:12px;width:52px;height:52px}
 .lockbox h1{font-size:1.15rem;margin:4px 0 8px;color:var(--teal-d)}
 .lockbox form{text-align:left}
-.lockbox .fld input{font-size:1.1rem;min-height:42px}
+.lockbox .fld input{font-size:16px;min-height:42px}
 .wide{width:100%;min-height:40px;margin-top:5px;font-size:.95rem}
 .warnbox{background:#fff7ed;border:1px solid #fae5d0;color:#9a3412;border-radius:8px;padding:6px 9px;margin:6px 0}
 .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
@@ -121,7 +121,7 @@ body.locked .lock{display:flex;min-height:100vh;min-height:100dvh;align-items:ce
 .codebox,.photobox{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .codehead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
 .fldl{font-size:.78rem;color:var(--muted)}
-.codehead select{padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:.8rem;min-height:30px;max-width:48%}
+.codehead select{padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;min-height:32px;max-width:48%}
 .cdrow,.cdpair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px;align-items:start}
 .cdcol{min-width:0}.cdcol .fldl{display:block;font-size:.72rem;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #eCodeQ,.dxin{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:8px;min-height:36px;background:#fff;color:var(--ink)}
@@ -649,8 +649,8 @@ table.grid .gc:focus{will-change:transform}
    strong active cell / row), and the Billing notes editor (bottom sheet on phones, popover on a computer). */
 :root{--app-k:1;--app-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--g-line:#c3c9d1;--g-head-b:#a9b1bb;--g-zebra:#f5f7fa;--g-hover:#edf2f8;--g-rowact:#e3ecfb}
 html{font-size:calc(16px * var(--app-k))}
-body{font-family:var(--app-font);font-size:calc(15px * var(--app-k))}
-/* the grid follows the slider everywhere (phones too: the old fixed 16 px touch text is gone; iOS focus zoom is off instead) */
+body{font-family:var(--app-font);font-size:calc(14px * var(--app-k))}
+/* the grid follows the slider; phones never go below 16 px so Safari does not auto-zoom; pinch-zoom stays enabled */
 table.grid{font-family:var(--app-font)}
 table.grid .gc{font-size:var(--g-fs)}
 table.grid .gc.mono,table.grid td.num,table.grid .gc.hc{font-size:calc(var(--g-fs) - .5px)}
@@ -683,7 +683,7 @@ table.grid td.c-note{white-space:nowrap}
 /* the full patient name while a narrow name cell has focus */
 .ntip{position:fixed;z-index:61;max-width:min(86vw,420px);background:#202124;color:#fff;border-radius:6px;padding:5px 9px;font:500 max(13px,var(--g-fs))/1.3 var(--app-font);box-shadow:0 2px 10px rgba(0,0,0,.28);pointer-events:none;overflow-wrap:anywhere}
 /* notes editor */
-.ned{position:fixed;inset:0;z-index:70}
+.ned{position:fixed;inset:0;z-index:90}
 .nedbg{position:absolute;inset:0;background:rgba(32,33,36,.34)}
 .ned.pop .nedbg{background:rgba(32,33,36,.06)}
 .nedbox{position:absolute;background:#fff;border:1px solid #a9b1bb;box-shadow:0 8px 28px rgba(15,23,42,.28);display:flex;flex-direction:column;gap:6px;padding:10px 12px}
@@ -698,7 +698,8 @@ table.grid td.c-note{white-space:nowrap}
 .nedsp{flex:1 1 auto}
 .nedcnt{font-size:.75rem;color:var(--muted)}
 .nedfoot button{min-height:40px;min-width:84px}
-body.nedopen .gnav{display:none}
+body.nedopen .gnav,body.nedopen .tabs.sptabs{display:none!important}
+body.nedopen.sp{padding-bottom:0!important}
 /* Settings → Display */
 .tsize{margin:2px 0 6px}
 .tshead{display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;color:var(--muted)}
@@ -905,7 +906,7 @@ dialog.ewdlg{width:min(1040px,calc(100vw - 24px));max-height:calc(100vh - 24px);
 .ewl{font-size:.8rem;color:var(--muted);font-weight:600}
 .ewin{display:flex;align-items:stretch;min-width:0;border:1px solid #c9d2db;border-radius:8px;background:#fff}
 .ewin:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-l)}
-.ewin .ewi{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;padding:7px 8px;font-size:15px;min-height:36px;box-sizing:border-box;border-radius:8px;color:var(--ink);font-family:inherit}
+.ewin .ewi{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;padding:7px 8px;font-size:16px;min-height:36px;box-sizing:border-box;border-radius:8px;color:var(--ink);font-family:inherit}
 .ewin .ewi.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .ewin textarea.ewi{resize:vertical;min-height:64px;line-height:1.35}
 .ewin select.ewi{appearance:auto}
@@ -956,7 +957,7 @@ table.grid tbody tr.act>td.c-name .rew{display:block}
 .ewh{color:var(--muted);font-size:.78rem;min-height:1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ewmods{display:flex;flex-wrap:wrap;gap:6px 10px}
 .ewmod{display:flex;gap:4px;align-items:stretch}.ewmod .ewin{width:9.5em}
-.ewi.ewu{width:4.2em;border:1px solid #c9d2db;border-radius:8px;padding:6px;font-size:15px;text-align:center;background:#fff;min-height:36px;box-sizing:border-box}
+.ewi.ewu{width:4.2em;border:1px solid #c9d2db;border-radius:8px;padding:6px;font-size:16px;text-align:center;background:#fff;min-height:36px;box-sizing:border-box}
 .ewi.ewu:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-l)}
 .ewl .ewx{border:1px solid var(--line);border-radius:6px;margin-left:6px;padding:1px 8px;min-height:24px}
 .ewbrk{margin:0;font-size:.78rem}.ewbrk:empty{display:none}
@@ -977,7 +978,7 @@ dialog.ewdlg.wide{width:min(1680px,calc(100vw - 24px))}
 .ewgrid{gap:4px 8px}
 .ewl{font-size:.7rem}
 .ewin{border-radius:6px}
-.ewin .ewi{padding:3px 6px;font-size:13px;min-height:26px;border-radius:6px}
+.ewin .ewi{padding:3px 6px;font-size:16px;min-height:32px;border-radius:6px}
 .ewin textarea.ewi{min-height:40px}
 .ewdd,.ewx{padding:0 6px;min-width:24px;font-size:.8rem}.ewx{font-size:.7rem}
 .ewf.ro .ewro{padding:4px 2px;font-size:13px}
@@ -985,7 +986,7 @@ dialog.ewdlg.wide{width:min(1680px,calc(100vw - 24px))}
 .ewlh{margin:0 0 3px;gap:8px}.ewlh b{font-size:.8rem}.ewpay{font-size:.8rem;padding:1px 8px}.ewdel{min-width:24px;min-height:24px;font-size:.85rem}
 .ewh{font-size:.7rem}.ewbrk{font-size:.7rem}
 .ewmods{gap:4px 8px}.ewmod{gap:3px}.ewmod .ewin{width:7.2em}
-.ewi.ewu{width:3.3em;padding:3px 4px;font-size:13px;min-height:26px;border-radius:6px}
+.ewi.ewu{width:3.3em;padding:3px 4px;font-size:16px;min-height:32px;border-radius:6px}
 .ewl .ewx{min-height:18px;padding:0 6px;margin-left:4px}
 .ewaddl{min-height:28px;margin:2px 0 4px;font-size:.82rem;border-radius:8px}
 .ewchk{font-size:.8rem}.ewchks{padding:3px 0}
@@ -1108,8 +1109,8 @@ table.grid td.c-ref .refpk{flex:none}
   :root{--g-rn:22px;--g-name:64px}
   table.grid{min-width:0}
   table.grid col.c-rn{width:22px}table.grid col.c-hc{width:22px}table.grid col.c-sex{width:28px}
-  table.grid col.c-tin{width:46px}table.grid col.c-tout{width:40px}
-  table.grid col.c-min{width:34px}table.grid col.c-u{width:26px}table.grid col.c-clm{width:62px}table.grid col.c-act{width:20px}
+  table.grid col.c-tin{width:max(66px,calc(var(--g-fs) * 4.2))}table.grid col.c-tout{width:max(58px,calc(var(--g-fs) * 3.8))}
+  table.grid col.c-min{width:max(40px,calc(var(--g-fs) * 2.6))}table.grid col.c-u{width:28px}table.grid col.c-clm{width:62px}table.grid col.c-act{width:20px}
   table.grid thead th{height:16px;font-size:9.5px;padding:0 2px}
   table.grid thead th.h-name,table.grid thead th.h-note,table.grid thead th.h-fee,table.grid thead th.h-dx,table.grid thead th.h-mrn{padding-left:3px}
   table.grid .rn{font-size:9px}
@@ -1224,7 +1225,7 @@ table.grid .gc.sx:focus{background:transparent}
 .mtrack .tgo .crow{flex:0 1 auto;min-width:0}
 
 /* suite parity: the shared bottom tab bar replaces the top tabs; toast/snack/grid sit above it; hidden while locked */
-body.sp{--bar:calc(var(--tbh,58px) + 12px)}
+body.sp{--bar:calc(var(--tbh,44px) + 8px)}
 body.locked .tabs.sptabs{display:none!important}
 body.locked.sp{padding-bottom:0!important}
 /* suite parity: the History week strip overflowed narrow phones (pre-existing), which widened the layout viewport and pushed the fixed tab bar off screen */
@@ -1242,3 +1243,62 @@ body.locked.sp{padding-bottom:0!important}
 .rtag { display: inline-block; margin-left: .4em; padding: 0 .35em; border-radius: 4px; background: #fff4e0; color: #7a4100; font-size: .8em; font-weight: 600; white-space: nowrap; }
 .hit.retired .cdesc { opacity: .75; }
 .favretired .rtnote { margin: .25em 0 0; }
+
+/* ---- compact chrome (Fee Desk 1.3.3): small buttons/icons, pinch-zoom, phone screens fit ---- */
+.fold > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:28px}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary h3{margin:0;flex:1 1 auto}
+.fold > summary::before{content:'▸';color:var(--teal-d);font-size:.85rem;line-height:1}
+.fold[open] > summary::before{content:'▾'}
+.fold:not([open]){padding-top:6px;padding-bottom:6px}
+@media (max-width:767px){
+  header.top{min-height:calc(32px + env(safe-area-inset-top));padding:calc(2px + env(safe-area-inset-top)) 8px 2px;gap:6px}
+  header.top .brand img{width:22px;height:22px}
+  header.top .title,header.top .clock{font-size:.82rem}
+  header.top .lockbtn{min-height:22px;padding:0 8px;font-size:.72rem}
+  .pbar{padding:2px 8px;font-size:.72rem}
+  .tbar{gap:3px 6px;padding:1px 0 4px}
+  .sptb,.tb{min-height:22px;padding:0 6px;font-size:.72rem;border-radius:8px}
+  .sptb .sti svg{width:12px;height:12px}
+  .tb.ic:not(.sptb){min-width:22px}
+  .primary,.ghost,.dangerbtn{min-height:22px;padding:2px 8px;font-size:.8rem}
+  .rowbtns{gap:4px;margin:4px 0 2px}
+  .card{padding:6px 8px;margin:4px 0}
+  h3{font-size:.86rem;margin:0 0 3px}
+  .small{font-size:.74rem}
+  .enc .acts button{min-height:22px;padding:2px 6px;font-size:.78rem}
+  .gnav button{min-height:28px;min-width:36px;padding:0 10px;font-size:13px}
+  .mbowner-go,.wp-export,.mbsub-row button{min-height:22px;padding:4px 8px}
+  .mbowner-row input{min-height:32px;font-size:16px;padding:6px 8px}
+  input,select,textarea{font-size:16px}
+  .fld input,.fld select,.fld textarea{min-height:32px}
+  .wide{min-height:36px}
+  #tab-res .card.res ul{margin:6px 0 0;padding-left:16px}
+  #tab-res .card.res li{margin:3px 0;font-size:.82rem}
+  .clmhead button{min-height:22px;padding:2px 8px}
+  .gwrap.main{min-height:180px}
+  .scanmenu button,.ewmode button,.ptres button{min-height:32px;padding:4px 8px;font-size:.85rem}
+  .lockbox{padding:10px}
+  .lockbox img{width:40px;height:40px}
+  .lockbox h1{font-size:1.05rem;margin:2px 0 6px}
+  .pbar{height:28px;top:calc(32px + env(safe-area-inset-top));padding:1px 8px 0}
+  .spset .sphelp{display:none}
+  .spset{padding:6px 8px;margin:4px 0}
+  .spset .sprow{grid-template-columns:minmax(72px,108px) minmax(0,1fr)!important;gap:3px 8px;margin:3px 0}
+  .mvguide summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dispCard>.small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .foot p{margin:1px 0;line-height:1.2}
+  .foot{margin:4px auto 0;padding-top:0}
+  body[data-tab="data"] .pbar,body[data-tab="res"] .pbar,body[data-tab="fav"] .pbar{display:none}
+  header.top .title{max-width:11.2rem;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:400px){
+  header.top .clock{display:none}
+}
+@media (max-width:480px){
+  main{padding:2px 4px 0}
+  .tgrp.acts .tb{padding:0 5px}
+  .tbar .sptb:has(.sti) .stl{display:none}
+  .tbar .sptb{min-width:28px;padding:0 6px}
+  .tbar{gap:3px 4px;padding:0 0 3px}
+}

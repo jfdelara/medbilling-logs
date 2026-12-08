@@ -4,8 +4,8 @@
    It does not replace the app passcode and does not change data encryption. */
 (function (g) {
   'use strict';
-  var SALT = '8cbdc092dff936f7bbf5327b24381531';
-  var HASH = '36a47458b18510ffdbe9835ba27ccc2a98e8587105fc4a72f3c7ea410fa98465';
+  var SALT = '01598bf3f09091063e4f5e1b45eea433';
+  var HASH = 'dcaec346267add29868b1c4fd5cb41ec379dbaccc472ff4b4f4cfd7183ad787f';
   var KEY = 'mb.owner.v1';
   var PLACEHOLDER = 'MEDI-XXXX-XXXX-XXXX';
 

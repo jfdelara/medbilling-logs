@@ -31,19 +31,15 @@
   function dispApply(d) {
     d = d || dispLoad(); const r = document.documentElement, st = r.style, fs = d.fs, touch = TOUCHQ.matches;
     let h = touch ? Math.max(40, Math.round(fs * 2.6)) : Math.max(28, Math.round(fs * 2.3));
-    // b11 phone fit (the owner, 2026-10-19): on phones up to 480 px the sheet is half size: rows at 50 % of the touch height
-    // (40 → 20 px at the default), text a step smaller (13 → 11 px), so #, name, MRN/PHN, H/C, In and Out fit the screen
-    const phone = PHONEQ.matches, gfs = phone ? Math.max(10, Math.round(fs * 0.85)) : fs;
-    if (phone) h = Math.max(20, Math.round(h * 0.5));
+    // Compact phone sheet: keep rows tight, but never shrink editors below 16 px (Safari would auto-zoom). Pinch-zoom is enabled.
+    const phone = PHONEQ.matches, gfs = phone ? Math.max(16, fs) : fs;
+    if (phone) h = Math.max(24, Math.round(gfs * 1.5));
     r.classList.toggle('phonefit', phone);
-    st.setProperty('--g-fs', gfs + 'px'); st.setProperty('--g-h', h + 'px'); st.setProperty('--g-lh', Math.round(fs * 1.3) + 'px');
+    st.setProperty('--g-fs', gfs + 'px'); st.setProperty('--g-h', h + 'px'); st.setProperty('--g-lh', Math.round(gfs * 1.25) + 'px');
     st.setProperty('--app-k', String(Math.round((1 + (fs - TS_DEF) * 0.035) * 1000) / 1000)); st.setProperty('--app-font', FONTS[d.font]);
     r.dataset.fs = String(fs); r.dataset.font = d.font;
   }
   dispApply({ fs: TS_DEF, font: 'system' });   // defaults until unlock (the saved choice is in the encrypted settings)
-  // iPhone / iPad: grid text can be smaller than 16 px, so stop Safari's focus zoom (pinch-zoom still works on iOS)
-  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (IOS) { const vm = document.querySelector('meta[name=viewport]'); if (vm && !/maximum-scale/.test(vm.content)) vm.content += ', maximum-scale=1'; }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
   const DEF = { defSetting: 'H', autolock: 10, prov: 'AB', curFac: null, favFac: [], customFac: [], bkEvery: 30, lastBackup: 0, bkSnooze: 0, abOn: false, abEvery: 60, abKeep: 24, abFmts: [], abZip: true, abPwMode: 'passcode', abNotes: false, abLoc: '',
@@ -3658,7 +3654,7 @@
     const favN = snap => { try { const a = JSON.parse((snap || {})['mb.favs'] || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
     const ROWS = [['encounters', 'Entries (encounters, calls, arrivals)'], ['photos', 'Photos'], ['audit', 'Audit log records (archive in the file, not restored)'], ['favourites', 'Favourite codes'], ['settings', 'Settings'], ['keys', 'Fee Desk items (favourites, province, specialty)']];
     const needUnlock = () => { if (!S) throw new Error('Unlock Medibrisa MedBilling Logs first, then try again.'); };
-    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261207-url-switch-owner-code', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
+    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261208-url-switch-owner-compact', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
       exportData: async () => {
         needUnlock(); let b = null;
         const v = await ask({ title: 'Export my data', text: MV.T.passExport + ' Keep the file somewhere safe. The audit log goes in the file as an archive; it is not restored on import.', ok: 'Export', fields: [{ id: 'p', label: 'Passcode' }],

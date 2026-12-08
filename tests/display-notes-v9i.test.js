@@ -52,13 +52,13 @@ async function phone(browser) {
   const p = await setup(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: IPHONE }, L);
   let g = await geo(p);
   // ---- 1. nothing pinned, narrow name, readable widths and rows
-  ok(g.fs === '11px' && Math.abs(g.nameFs - 11) < 0.6, `${L}: b11 phone fit: default grid text is 11 px on the phone (13 px setting, a step smaller) (${g.fs}, name ${g.nameFs}px)`);
+  ok(g.fs === '16px' && Math.abs(g.nameFs - 16) < 0.6, `${L}: phone grid editors are 16 px (pinch-zoom, no sub-16 focus zoom) (${g.fs}, name ${g.nameFs}px)`);
   ok(g.pos[0] === 'static' && g.pos[1] === 'static' && g.pos[2] === 'auto', `${L}: Patient name and # are not pinned (td ${g.pos[0]}, # ${g.pos[1]}, header left ${g.pos[2]})`);
   ok(await p.locator('#dispCard').count() === 1 && await p.locator('text=Pin patient column').count() === 0, `${L}: no "Pin patient column" setting`);
-  ok(g.w.name <= g.vw * 0.32 + 1 && g.w.name >= 13 * g.chS - 1, `${L}: Patient name column ~30 % of the screen (${Math.round(g.w.name)}px of ${g.vw})`);
+  ok(g.w.name <= g.vw * 0.32 + 1 && g.w.name >= 8 * g.chS - 1, `${L}: Patient name column ~30 % of the screen (${Math.round(g.w.name)}px of ${g.vw})`);
   // the owner 2026-10-19 phone-fit decision, public/js/app.js:34-37: phone rows are 50 % of the 40 px touch height → 20 px (v9i expected ≥ 40)
-  ok(g.rowH >= 20, `${L}: b11 phone fit: rows are half the touch height, at least 20 px (${g.rowH}px)`);
-  const mins = { mrn: 10 * g.chM, fee: 6 * g.chM + 20, dx: 5 * g.chM + 20, tin: 5 * g.chM, tout: 5 * g.chM, min: 4 * g.chM, u: 2 * g.chM };   // b11 phone fit: content-sized columns, Units fits 2 digits
+  ok(g.rowH >= 24, `${L}: compact phone rows stay at least 24 px with 16 px editors (${g.rowH}px)`);
+  const mins = { mrn: 10 * g.chM, fee: 6 * g.chM + 20, dx: 5 * g.chM + 20, tin: 5 * g.chM, tout: 4.5 * g.chM, min: 3.5 * g.chM, u: 2 * g.chM };
   const short = Object.keys(mins).filter(k => g.w[k] < mins[k]);
   ok(!short.length, `${L}: minimum widths fit typical content (MRN 10 digits ${Math.round(g.w.mrn)}, fee 6+↗ ${Math.round(g.w.fee)}, dx 5+↗ ${Math.round(g.w.dx)}, In/Out ${Math.round(g.w.tin)}, Min ${Math.round(g.w.min)}, Units ${Math.round(g.w.u)})${short.length ? ' short: ' + short : ''}`);
   ok(g.zebra[0] !== g.zebra[1], `${L}: zebra rows (${g.zebra.join(' / ')})`);
@@ -85,15 +85,15 @@ async function phone(browser) {
   ok(await p.getAttribute('#dispSize', 'min') === '0' && await p.getAttribute('#dispSize', 'max') === '6' && await p.isVisible('.tsA.sm') && await p.isVisible('.tsA.lg'), `${L}: slider has 7 steps with a small A and a large A`);
   await setSize(p, 0);
   const pv0 = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#tsPrev')).fontSize));
-  ok(pv0 === 10 && /11 px/.test(await p.textContent('#tsVal')), `${L}: slider to the small A → label 11 px, phone preview 10 px (b11 phone fit, live)`);
+  ok(pv0 === 16 && /11 px/.test(await p.textContent('#tsVal')), `${L}: slider to the small A → label 11 px, phone preview stays 16 px (editors never below 16)`);
   await shot(p, 'textsize-small-settings-390.png');
   await today(p); const gS = await geo(p); await shot(p, 'textsize-small-390.png');
   await settings(p); await setSize(p, 6);
   const pv6 = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#tsPrev')).fontSize));
-  ok(pv6 === 17 && await p.getAttribute('#dispSize', 'aria-valuetext') === '20 px', `${L}: slider to the large A → aria-valuetext "20 px", phone preview 17 px (b11 phone fit)`);
+  ok(pv6 === 20 && await p.getAttribute('#dispSize', 'aria-valuetext') === '20 px', `${L}: slider to the large A → aria-valuetext "20 px", phone preview 20 px`);
   await shot(p, 'textsize-large-settings-390.png');
   await today(p); const gL = await geo(p); await shot(p, 'textsize-large-390.png');
-  ok(gL.fs === '17px' && gL.rowH > gS.rowH && gL.w.fee > gS.w.fee && gL.w.mrn > gS.w.mrn && gL.w.tin >= gS.w.tin, `${L}: rows and columns scale with the text (row ${gS.rowH} → ${gL.rowH}px, fee ${Math.round(gS.w.fee)} → ${Math.round(gL.w.fee)}px, MRN ${Math.round(gS.w.mrn)} → ${Math.round(gL.w.mrn)}px, In ${Math.round(gS.w.tin)} → ${Math.round(gL.w.tin)}px; b11 phone fit: In is content-sized)`);
+  ok(gL.fs === '20px' && gL.rowH > gS.rowH && gL.w.fee > gS.w.fee && gL.w.mrn > gS.w.mrn && gL.w.tin >= gS.w.tin, `${L}: rows and columns scale with the text (row ${gS.rowH} → ${gL.rowH}px, fee ${Math.round(gS.w.fee)} → ${Math.round(gL.w.fee)}px, MRN ${Math.round(gS.w.mrn)} → ${Math.round(gL.w.mrn)}px, In ${Math.round(gS.w.tin)} → ${Math.round(gL.w.tin)}px)`);
   const appK = await p.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   ok(appK > 16, `${L}: the rest of the app scales too (root ${appK}px)`);
   await settings(p); await p.selectOption('#dispFont', 'serif'); await p.waitForTimeout(250);
@@ -107,13 +107,13 @@ async function phone(browser) {
   ok(ls[0] === null && ls[1] === '{"fs":20,"font":"serif"}', `${L}: saved encrypted in settings, nothing in localStorage: ${ls}`);
   await p.reload(); await p.waitForSelector('#unlockForm:not([hidden])');
   const lockFs = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--g-fs').trim());
-  ok(lockFs === '11px', `${L}: v9x: lock screen uses the default (11 px on the phone, b11) (the choice is encrypted) (${lockFs})`);
+  ok(lockFs === '16px', `${L}: lock screen uses the default 16 px phone editors (the choice is encrypted) (${lockFs})`);
   await unlock(p);
-  ok(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--g-fs').trim()) === '17px', `${L}: v9x: the saved size applies right after unlock (20 px → 17 px on the phone, b11)`);
+  ok(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--g-fs').trim()) === '20px', `${L}: the saved 20 px size applies right after unlock`);
   await settings(p);
   ok(await p.inputValue('#dispSize') === '6' && await p.inputValue('#dispFont') === 'serif', `${L}: slider and font picker remember the choice after reload`);
   await p.click('#dispReset'); await p.waitForTimeout(200);
-  ok(await p.inputValue('#dispSize') === '2' && await p.inputValue('#dispFont') === 'system' && await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--g-fs').trim()) === '11px', `${L}: Reset to default → 13 px setting (11 px on the phone, b11), System default`);
+  ok(await p.inputValue('#dispSize') === '2' && await p.inputValue('#dispFont') === 'system' && await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--g-fs').trim()) === '16px', `${L}: Reset to default → 13 px setting (16 px phone editors), System default`);
   await today(p);
 
   // ---- v9j: the Billing notes column must have explicit px widths (iOS WebKit ignores min-width on fixed tables → 0 px)

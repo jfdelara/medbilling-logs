@@ -9,7 +9,7 @@
 .mbsub-owner{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0}
 .mbsub-owner .mbowner-lab{display:block;font-size:.9rem;margin:0 0 6px;color:#334155}
 .mbowner-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:stretch}
-.mbowner-row input{flex:1;min-width:12rem;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;text-transform:uppercase;letter-spacing:.04em}
-.mbowner-go{padding:10px 14px;border-radius:10px;border:0;background:var(--mbsub-color,#0f766e);color:#fff;font:700 .9rem/1.2 inherit;cursor:pointer;min-height:40px}
+.mbowner-row input{flex:1;min-width:12rem;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;text-transform:uppercase;letter-spacing:.04em}
+.mbowner-go{padding:6px 10px;border-radius:8px;border:0;background:var(--mbsub-color,#0f766e);color:#fff;font:700 .85rem/1.2 inherit;cursor:pointer;min-height:32px}
 .mbowner-ok{color:#115e59;font-size:.9rem;margin:6px 0}
 .mbowner-msg{color:#b91c1c;font-size:.85rem;margin:4px 0 0;min-height:1.2em}
