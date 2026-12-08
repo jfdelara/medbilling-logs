@@ -96,13 +96,24 @@
     });
     inner.appendChild(exp);
     inner.appendChild(el('p', 'wp-muted', 'Unlock if asked. Export saves an encrypted backup of what this browser stored. Medibrisa cannot recover a lost passcode.'));
-    var ownerWrap = el('div', 'wp-owner'); ownerWrap.id = 'wpOwnerForm';
+    var ownerWrap = el('div', 'wp-owner'); ownerWrap.id = 'wpOwnerForm'; ownerWrap.hidden = true;
+    var codeBtn = el('button', 'wp-code', 'Enter owner or access code');
+    codeBtn.type = 'button'; codeBtn.id = 'wpOwnerOpen';
+    codeBtn.addEventListener('click', function () {
+      ownerWrap.hidden = false;
+      codeBtn.hidden = true;
+      if (g.MBOwner && g.MBOwner.mountForm) {
+        g.MBOwner.mountForm(ownerWrap, { inputId: 'wpOwnerCode', label: 'Owner or access code', button: 'Redeem', onGranted: function () { apply(); } });
+        var inp = document.getElementById('wpOwnerCode');
+        if (inp && inp.focus) inp.focus();
+      } else {
+        ownerWrap.textContent = 'Code entry is not available on this build.';
+      }
+    });
+    inner.appendChild(codeBtn);
     inner.appendChild(ownerWrap);
     box.appendChild(inner);
     document.body.insertBefore(box, document.body.firstChild);
-    if (g.MBOwner && g.MBOwner.mountForm) {
-      g.MBOwner.mountForm(ownerWrap, { inputId: 'wpOwnerCode', label: 'Owner code', onGranted: function () { apply(); } });
-    }
   }
 
   function apply() {
