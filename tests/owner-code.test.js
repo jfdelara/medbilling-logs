@@ -85,6 +85,98 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   loaded.O.clearForTests(store);
   ok(!loaded.O.hasAccess(store), 'clearForTests removes the grant (tests only)');
 
+  const TIMED_SALT_PROD = '7ae969122a2106b1f8968dac81ed3239';
+  ok(O.TIMED_SALT === TIMED_SALT_PROD, 'timed salt is the published constant');
+  ok(O.TIMED_KEY === 'mb.owner.timed.v1', 'timed grant is stored at mb.owner.timed.v1');
+  ok(Array.isArray(O.TIMED_CODES) && O.TIMED_CODES.length === 50, 'production timed list has 50 hashes');
+  ok(O.TIMED_CODES.filter(c => c.months === 6).length === 25, '25 six-month production hashes');
+  ok(O.TIMED_CODES.filter(c => c.months === 12).length === 25, '25 twelve-month production hashes');
+  const prodHs = O.TIMED_CODES.map(c => c.h);
+  ok(new Set(prodHs).size === 50 && prodHs.every(h => /^[0-9a-f]{64}$/.test(h)), 'production timed hashes are unique 64-hex');
+  ok(prodHs[0] === '1f91f34dc87fefaf5b911b52a848d34778a7ef7d1b46343d728579e80e3c4147', 'first 6-month hash matches the published list');
+  ok(prodHs[24] === '30a57d00303691bc467c6ea8ae356464ac92be15b0d99971ec5137931a968515', 'last 6-month hash matches the published list');
+  ok(prodHs[25] === '67963a3a22cf4ed126671ddd7f6a3f420e14a34c66981034d549bcef7e34ba71', 'first 12-month hash matches the published list');
+  ok(prodHs[49] === 'de24f78da22722091aec07fba90918289fcb6f9d1b9e55ca6dca10e67da7e6e4', 'last 12-month hash matches the published list');
+
+  const jan15 = new Date('2026-01-15T12:00:00.000Z');
+  ok(O.addMonths(jan15, 6).toISOString() === '2026-07-15T12:00:00.000Z', 'addMonths 6 from 15 Jan 2026 is 15 Jul 2026');
+  ok(O.addMonths(jan15, 12).toISOString() === '2027-01-15T12:00:00.000Z', 'addMonths 12 from 15 Jan 2026 is 15 Jan 2027');
+  ok(O.addMonths(new Date('2026-01-31T00:00:00.000Z'), 1).toISOString() === '2026-02-28T00:00:00.000Z', 'addMonths clamps Jan 31 to last day of February');
+  ok(O.fmtDate(new Date('2026-07-15T12:00:00.000Z')) === '15 Jul 2026', 'fmtDate is day Mon year in UTC');
+
+  const tSalt = 'timed-code-unit-salt';
+  const code6 = 'unit-six-month-vector';
+  const code12 = 'unit-twelve-month-vector';
+  const h6 = crypto.createHash('sha256').update(tSalt + code6.toUpperCase(), 'utf8').digest('hex');
+  const h12 = crypto.createHash('sha256').update(tSalt + code12.toUpperCase(), 'utf8').digest('hex');
+  const tList = [{ h: h6, months: 6 }, { h: h12, months: 12 }];
+  const tOpts = (store, now) => ({ timedSalt: tSalt, timedCodes: tList, store, now });
+
+  const s6 = memStore();
+  const o6 = loadOwner(s6);
+  const now6 = new Date('2026-01-15T12:00:00.000Z');
+  const r6 = await o6.O.redeem('  ' + code6 + '  ', tOpts(s6, now6));
+  ok(r6.ok && r6.kind === 'timed' && r6.months === 6, 'valid 6-month test code is accepted');
+  ok(o6.O.hasAccess(s6, { now: now6 }), '6-month code unlocks at activation');
+  const rec6 = JSON.parse(s6.getItem('mb.owner.timed.v1'));
+  ok(rec6 && rec6.h === h6 && rec6.months === 6 && rec6.at === now6.toISOString() && rec6.exp === '2026-07-15T12:00:00.000Z', '6-month code stores hash, activation, and expiry 6 calendar months out');
+  ok(o6.O.hasAccess(s6, { now: new Date('2026-07-15T11:59:59.000Z') }), '6-month code stays unlocked just before expiry');
+  ok(!o6.O.hasAccess(s6, { now: new Date('2026-07-15T12:00:00.000Z') }), 'expired 6-month code relocks at expiry');
+  const again6 = await o6.O.redeem(code6, tOpts(s6, new Date('2026-03-01T00:00:00.000Z')));
+  const rec6b = JSON.parse(s6.getItem('mb.owner.timed.v1'));
+  ok(again6.ok && rec6b.at === rec6.at && rec6b.exp === rec6.exp, 're-entering the same 6-month code keeps the original expiry');
+
+  const s12 = memStore();
+  const o12 = loadOwner(s12);
+  const now12 = new Date('2026-03-20T08:00:00.000Z');
+  const r12 = await o12.O.redeem(code12, tOpts(s12, now12));
+  ok(r12.ok && r12.kind === 'timed' && r12.months === 12, 'valid 12-month test code is accepted');
+  const rec12 = JSON.parse(s12.getItem('mb.owner.timed.v1'));
+  ok(rec12 && rec12.exp === '2027-03-20T08:00:00.000Z', '12-month code computes an expiry 12 calendar months out');
+  ok(o12.O.hasAccess(s12, { now: new Date('2027-03-19T08:00:00.000Z') }), '12-month code still unlocked 12 months later minus a day');
+  ok(!o12.O.hasAccess(s12, { now: new Date('2027-03-20T08:00:00.000Z') }), 'expired 12-month code relocks');
+
+  const sUnk = memStore();
+  const oUnk = loadOwner(sUnk);
+  const badTimed = await oUnk.O.redeem('unit-unknown-vector', tOpts(sUnk, now6));
+  ok(!badTimed.ok && !oUnk.O.hasAccess(sUnk, { now: now6 }) && !sUnk.getItem('mb.owner.timed.v1'), 'unknown code is rejected and stores nothing');
+
+  const sClock = memStore();
+  const oClock = loadOwner(sClock);
+  await oClock.O.redeem(code6, tOpts(sClock, new Date('2026-06-01T00:00:00.000Z')));
+  ok(!oClock.O.hasAccess(sClock, { now: new Date('2026-05-01T00:00:00.000Z') }), 'device clock earlier than activation treats the code as expired');
+
+  const sExp = memStore();
+  const oExp = loadOwner(sExp);
+  await oExp.O.redeem(code6, tOpts(sExp, new Date('2025-01-01T00:00:00.000Z')));
+  const afterExp = new Date('2025-08-01T00:00:00.000Z');
+  ok(!oExp.O.hasAccess(sExp, { now: afterExp }), 'expired code relocks');
+  const reuse = await oExp.O.redeem(code6, tOpts(sExp, afterExp));
+  const recExp = JSON.parse(sExp.getItem('mb.owner.timed.v1'));
+  ok(!reuse.ok && reuse.expired && recExp.at === '2025-01-01T00:00:00.000Z', 're-entering an expired code on the same device does not reset the expiry');
+  const other = await oExp.O.redeem(code12, tOpts(sExp, afterExp));
+  ok(other.ok && oExp.O.hasAccess(sExp, { now: afterExp }), 'a different valid code after expiry starts a new period');
+
+  const sPerm = memStore();
+  const oPerm = loadOwner(sPerm);
+  const perm = await oPerm.O.redeem('  ' + dummyCode + '  ', { salt: dummySalt, hash: dummyHash, store: sPerm, timedSalt: tSalt, timedCodes: tList });
+  ok(perm.ok && perm.kind === 'permanent' && oPerm.O.hasAccess(sPerm), 'permanent owner code still works next to the timed list');
+  ok(JSON.parse(sPerm.getItem('mb.owner.v1')).granted === true, 'permanent grant is still {v,granted,at} at mb.owner.v1');
+
+  let prefWrites = 0;
+  const prefStore = memStore();
+  const gPref = {
+    crypto: { subtle: crypto.webcrypto.subtle },
+    TextEncoder, Date, console, URLSearchParams,
+    localStorage: prefStore,
+    Capacitor: { Plugins: { Preferences: { set() { prefWrites++; } } } }
+  };
+  vm.runInNewContext(src, gPref);
+  await gPref.MBOwner.redeem(code6, tOpts(prefStore, now6));
+  ok(prefWrites > 0 && prefStore.getItem('mb.owner.timed.v1'), 'timed grant dual-writes Capacitor Preferences when that plugin is present');
+
+  ok(/Access code active until/.test(src) && /Access code expired on/.test(src), 'Owner access paints active-until and expired-on status lines');
+
   const prodFiles = [
     'public/js/owner-code.js', 'public/js/native-sub.js', 'public/js/web-preview.js',
     'public/js/mbsub-config.js', 'public/index.html', 'site/index.html', 'public/sw.js'
@@ -117,6 +209,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const now = loadPreview({ pathname: '/web/', search: '' });
   ok(!now.W.expired(), 'as of this test run the web preview is not expired (free until May 23, 2027)');
   ok(!now.W.frozen(), 'current /web/ is not frozen');
+  const timedLive = memStore({ 'mb.owner.timed.v1': JSON.stringify({ v: 1, h: 'abc', months: 6, at: '2026-12-01T00:00:00.000Z', exp: '2027-06-01T00:00:00.000Z' }) });
+  const unfrozenTimed = loadPreview({ store: timedLive, search: '?wp_now=2027-05-25T12:00:00-06:00', pathname: '/web/' });
+  ok(unfrozenTimed.O.hasAccess() && !unfrozenTimed.W.frozen(), 'an unexpired timed code unfreezes the web preview');
+  const timedDead = memStore({ 'mb.owner.timed.v1': JSON.stringify({ v: 1, h: 'abc', months: 6, at: '2025-01-01T00:00:00.000Z', exp: '2025-07-01T00:00:00.000Z' }) });
+  const frozenTimed = loadPreview({ store: timedDead, search: '?wp_now=2027-05-25T12:00:00-06:00', pathname: '/web/' });
+  ok(!frozenTimed.O.hasAccess() && frozenTimed.W.frozen(), 'an expired timed code leaves the expired web preview frozen');
 
   console.log(fails ? 'FAILS ' + fails : 'ALL PASS');
   process.exit(fails ? 1 : 0);

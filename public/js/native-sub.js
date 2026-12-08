@@ -5,8 +5,9 @@
      Until then (TestFlight, before Apple approves the subscription) every feature stays open.
    - 3 months free for new subscribers (the introductory offer is set in App Store Connect / Google Play).
    - The answer is cached on the device, so a subscriber keeps working offline.
-   - An owner master code (MEDI-XXXX-XXXX-XXXX), verified only by hash via js/owner-code.js, grants full
-     permanent access on this device and skips the trial / subscription gate. Same salt and hash as Fee Desk.
+   - An owner master code or a time-limited access code (MEDI-XXXX-XXXX-XXXX), verified only by hash via
+     js/owner-code.js, grants full access on this device (permanent, or until the timed code expires) and
+     skips the trial / subscription gate. Same hashes as Fee Desk.
    - Your data never leaves the device; if a subscription ends, the data stays where it is and comes back when you resubscribe.
    Uses @capgo/native-purchases (MPL-2.0, unmodified). No network requests of its own. */
 (function () {
@@ -102,10 +103,21 @@
     box.appendChild(row);
     if (msg) box.appendChild(el('p', { class: 'mbsub-msg', text: msg }));
     var ownerWrap = el('div', { class: 'mbsub-owner', id: 'mbsubOwnerForm' });
+    ownerWrap.hidden = true;
+    var codeBtn = el('button', { type: 'button', class: 'mbsub-code', text: 'Enter owner or access code', onclick: function () {
+      ownerWrap.hidden = false;
+      codeBtn.hidden = true;
+      if (window.MBOwner && window.MBOwner.mountForm) {
+        window.MBOwner.mountForm(ownerWrap, { inputId: 'mbsubOwnerCode', label: 'Owner or access code', button: 'Redeem', onGranted: function () { apply(); } });
+        var inp = document.getElementById('mbsubOwnerCode');
+        if (inp && inp.focus) inp.focus();
+      } else {
+        ownerWrap.innerHTML = '';
+        ownerWrap.appendChild(el('p', { class: 'mbsub-msg', text: 'Code entry is not available on this build. Update the app, then try again.' }));
+      }
+    } });
+    box.appendChild(codeBtn);
     box.appendChild(ownerWrap);
-    if (window.MBOwner && window.MBOwner.mountForm) {
-      window.MBOwner.mountForm(ownerWrap, { inputId: 'mbsubOwnerCode', label: 'Or enter an owner code', onGranted: function () { apply(); } });
-    }
     box.appendChild(el('p', { class: 'mbsub-fine', text: 'Payment is charged to your ' + (PLATFORM === 'android' ? 'Google' : 'Apple') + ' account when the 3 free months end, unless you cancel at least 24 hours before. ' +
       'The subscription renews automatically at the same price each month or year until you cancel in your ' + storeName() + ' account settings. The free trial is offered once per account. Your data stays on this device either way.' }));
     box.appendChild(el('p', { class: 'mbsub-fine' }, [link(CFG.terms, 'Terms of use'), ' \u00b7 ', link(CFG.privacy, 'Privacy policy'), ' \u00b7 Medibrisa Software Ltd.']));

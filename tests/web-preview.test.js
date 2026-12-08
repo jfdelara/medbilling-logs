@@ -29,7 +29,7 @@ ok(W.nowMs('?wp_now=2027-05-25T00:00:00-06:00') === Date.parse('2027-05-25T00:00
 const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
 ok(/css\/web-preview\.css/.test(html) && /js\/web-preview\.js/.test(html), 'index.html loads web-preview css and js');
 ok(html.indexOf('js/owner-code.js') > -1 && html.indexOf('js/owner-code.js') < html.indexOf('js/web-preview.js'), 'index.html loads owner-code.js before web-preview.js');
-ok(/wpOwnerForm/.test(src) && /ownerOk\(\)/.test(src) && /!ownerOk\(\)/.test(src), 'expired web preview offers owner redeem and skips freeze when granted');
+ok(/wpOwnerForm/.test(src) && /Enter owner or access code/.test(src) && /ownerOk\(\)/.test(src) && /!ownerOk\(\)/.test(src), 'expired web preview exposes Enter owner or access code and skips freeze when granted');
 ok(!/Jose|jfdelara|780-|Dr\. Jose/i.test(src), 'web-preview.js has no personal name/phone');
 const land = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
 ok(/Free web preview until May 23, 2027/.test(land), 'landing still states the free web preview through May 23, 2027');

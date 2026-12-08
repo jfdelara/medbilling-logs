@@ -32,6 +32,9 @@ const land = read('site/index.html');
 
 ok(owner.indexOf("SALT = '" + SALT + "'") > -1, 'public/js/owner-code.js has the new SALT');
 ok(owner.indexOf("HASH = '" + HASH + "'") > -1, 'public/js/owner-code.js has the new HASH');
+ok(owner.indexOf("TIMED_SALT = '7ae969122a2106b1f8968dac81ed3239'") > -1, 'owner-code.js has the published timed salt');
+ok((owner.match(/months: 6/g) || []).length === 25, 'owner-code.js lists 25 six-month timed hashes');
+ok((owner.match(/months: 12/g) || []).length === 25, 'owner-code.js lists 25 twelve-month timed hashes');
 ok(!owner.includes(OLD_SALT) && !owner.includes(OLD_HASH), 'owner-code.js no longer has the old salt/hash prefix');
 
 const files = walk(path.join(ROOT, 'public'), []).concat([
@@ -87,7 +90,7 @@ ok(/function ownerOk\(\)/.test(sub) && /if \(ownerOk\(\)\) return true/.test(sub
 ok(/onGranted: function \(\) \{ apply\(\); \}/.test(sub), 'owner redeem on the paywall re-runs apply() and drops the gate');
 ok(/var need = live\(\) && !entitled\(\)/.test(sub), 'pay or redeem screen is skipped when entitled (including owner)');
 
-ok(/bl-v13-20261208-url-switch-owner-compact/.test(sw) && /bl-v13-20261208-url-switch-owner-compact/.test(app), 'cache/version string bumped');
+ok(/bl-v13-20261208-url-switch-timed-codes/.test(sw) && /bl-v13-20261208-url-switch-timed-codes/.test(app), 'cache/version string bumped');
 ok(/js\/owner-code\.js/.test(sw), 'service worker caches owner-code.js');
 
 console.log(fails ? 'FAILS ' + fails : 'ALL PASS');
