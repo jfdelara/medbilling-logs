@@ -827,6 +827,7 @@ body.footin{padding-bottom:0}
 .gwrap.main > .gfoot .foot{margin:0 auto;padding:0 4px}
 @media print{.gwrap.main > .gfoot{display:none}}
 html.native body.footin{padding-bottom:0}   /* beats native.css "html.native body" padding in the iOS / Android app */
+body.footin.gtall,html.native body.footin.gtall{padding-bottom:var(--gpad,0px)}   /* short screens: the page scrolls so the grid's end clears the bottom bars */
 
 /* v9p: Undo / Redo in the day toolbar (always on screen: the page itself doesn't scroll on Today). 44x44 tap area on touch. */
 .tgrp.udo{gap:4px}

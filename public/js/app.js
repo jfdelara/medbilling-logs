@@ -13,6 +13,8 @@
   }
   try { sessionStorage.removeItem('bl.upd'); } catch (e) { /* storage unavailable */ }
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+  // App Store / Google Play builds: the space the bottom banner ad takes (js/native-ads.js; Medibrisa rule 6: ads never cover content). 0 on the web.
+  const ADL = () => (window.MBAds && typeof MBAds.lift === 'function' && MBAds.lift()) || 0;
   const R = window.BLR, V = window.Vault;
   // ---- v9i Display (Settings → Display): text size slider (7 steps) and font style, applied through CSS variables.
   // logs-billing: kept in the encrypted settings (S.settings.display), never in localStorage; the lock screen uses the default.
@@ -1003,7 +1005,7 @@
     document.body.appendChild(m); scanMenu = m;
     const r = b.closest('td').getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
     m.style.left = Math.max(6, Math.min(innerWidth - mw - 6, r.left)) + 'px';
-    m.style.top = (r.bottom + mh + 6 < innerHeight ? r.bottom + 2 : Math.max(6, r.top - mh - 2)) + 'px';
+    m.style.top = (r.bottom + mh + 6 < innerHeight - ADL() ? r.bottom + 2 : Math.max(6, r.top - mh - 2)) + 'px';
     m.addEventListener('click', ev => { const x = ev.target.closest('[data-sx]'); if (!x) return; scanMenuClose(); sexSet(b, x.dataset.sx); });
     (m.querySelector('.on') || m.querySelector('button')).focus({ preventScroll: true });
   }
@@ -1363,7 +1365,7 @@
     document.body.appendChild(m); scanMenu = m;
     const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
     m.style.left = Math.max(6, Math.min(innerWidth - mw - 6, r.left)) + 'px';
-    m.style.top = (r.bottom + mh + 6 < innerHeight ? r.bottom + 2 : Math.max(6, r.top - mh - 2)) + 'px';
+    m.style.top = (r.bottom + mh + 6 < innerHeight - ADL() ? r.bottom + 2 : Math.max(6, r.top - mh - 2)) + 'px';
     m.addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (!b) return; scanMenuClose(); if (b.dataset.m === 'scan') scanRow(tr); else type(); });
     m.querySelector('button').focus({ preventScroll: true });
   }
@@ -1678,14 +1680,14 @@
     if (!ned) return; const box = $('#nedBox'), ta = $('#nedTa'), vv = window.visualViewport;
     const vh = vv ? vv.height : innerHeight, vt = vv ? vv.offsetTop : 0, sheet = $('#noteEd').classList.contains('sheet');
     const tr = nedFind(ned), cell = tr && tr.querySelector('td.c-note'), cr = cell ? cell.getBoundingClientRect() : null;
-    if (sheet) { box.style.top = ''; box.style.left = ''; box.style.bottom = Math.max(0, Math.round(innerHeight - (vt + vh))) + 'px'; }
-    let room = sheet ? vh * 0.55 : Math.max(160, Math.min(innerHeight * 0.6, 420));
-    if (!sheet && cr) { const below = innerHeight - cr.bottom - 12, above = cr.top - 12; room = Math.max(140, Math.min(room, Math.max(below, above) - 70)); }
+    if (sheet) { box.style.top = ''; box.style.left = ''; box.style.bottom = Math.max(ADL(), Math.round(innerHeight - (vt + vh))) + 'px'; }
+    let room = sheet ? (vh - ADL()) * 0.55 : Math.max(160, Math.min(innerHeight * 0.6, 420));
+    if (!sheet && cr) { const below = innerHeight - ADL() - cr.bottom - 12, above = cr.top - 12; room = Math.max(140, Math.min(room, Math.max(below, above) - 70)); }
     ta.style.height = 'auto'; const fixed = box.offsetHeight - ta.offsetHeight;
     ta.style.height = Math.min(Math.max(ta.scrollHeight + 2, 96), Math.max(96, room - (sheet ? fixed : 0))) + 'px';
     if (!sheet) {
       const bw = box.offsetWidth, bh = box.offsetHeight, r = cr || { left: (innerWidth - bw) / 2, right: (innerWidth + bw) / 2, top: innerHeight / 3, bottom: innerHeight / 3 };
-      const left = Math.max(8, Math.min(r.right - bw, innerWidth - bw - 8)), top = r.bottom + 4 + bh <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - bh);
+      const left = Math.max(8, Math.min(r.right - bw, innerWidth - bw - 8)), top = r.bottom + 4 + bh <= innerHeight - 8 - ADL() ? r.bottom + 4 : Math.max(8, r.top - 4 - bh);
       box.style.bottom = ''; box.style.left = Math.round(Math.max(8, Math.min(left, r.left))) + 'px'; box.style.top = Math.round(top) + 'px';
     }
   }
@@ -1909,12 +1911,12 @@
   }
   function fpkSize() {
     if (!fpk) return; const d = $('#fpk'), vv = window.visualViewport, vh = vv ? vv.height : innerHeight, vt = vv ? vv.offsetTop : 0;
-    if (d.classList.contains('sheet')) { d.style.top = ''; d.style.left = ''; d.style.bottom = Math.max(0, Math.round(innerHeight - (vt + vh))) + 'px'; d.style.maxHeight = Math.round(vh * (vh < 500 ? 0.94 : 0.8)) + 'px'; return; }
+    if (d.classList.contains('sheet')) { const ad = ADL(); d.style.top = ''; d.style.left = ''; d.style.bottom = Math.max(ad, Math.round(innerHeight - (vt + vh))) + 'px'; d.style.maxHeight = Math.round((vh - ad) * (vh - ad < 500 ? 0.94 : 0.8)) + 'px'; return; }
     const a = fpk.anchor && fpk.anchor.isConnected ? fpk.anchor.getBoundingClientRect() : null, w = d.offsetWidth;
-    const below = a ? innerHeight - a.bottom - 12 : innerHeight * 0.7, above = a ? a.top - 12 : 0, room = Math.max(below, above), mh = Math.max(240, Math.min(innerHeight * 0.7, room, 560));
+    const IH = innerHeight - ADL(), below = a ? IH - a.bottom - 12 : IH * 0.7, above = a ? a.top - 12 : 0, room = Math.max(below, above), mh = Math.max(240, Math.min(IH * 0.7, room, 560));
     d.style.maxHeight = Math.round(mh) + 'px'; const h = Math.min(d.offsetHeight, mh);
-    const top = !a ? (innerHeight - h) / 3 : below >= h || below >= above ? a.bottom + 4 : Math.max(8, a.top - 4 - h);
-    d.style.bottom = ''; d.style.top = Math.round(Math.max(8, Math.min(top, innerHeight - h - 8))) + 'px';
+    const top = !a ? (IH - h) / 3 : below >= h || below >= above ? a.bottom + 4 : Math.max(8, a.top - 4 - h);
+    d.style.bottom = ''; d.style.top = Math.round(Math.max(8, Math.min(top, IH - h - 8))) + 'px';
     d.style.left = Math.round(Math.max(8, Math.min(a ? a.left : (innerWidth - w) / 2, innerWidth - w - 8))) + 'px';
   }
   $('#fpkQ').addEventListener('input', () => { if (!fpk) return; fpk.hi = -1; fpkRender(); });
@@ -2066,7 +2068,7 @@
   // v9o: on Today the page itself never stays scrolled: the grid is the only vertical scroller (header row pinned at its top,
   // footer after its last row). iOS may pan the page while the keyboard is up to show the cell; once it closes, back to the top.
   function kbUp() { return !!(window.visualViewport && visualViewport.height < innerHeight - 120); }
-  function pagePin() { if (tab === 'today' && document.body.classList.contains('footin') && window.scrollY > 0 && !kbUp()) window.scrollTo(0, 0); }
+  function pagePin() { if (tab === 'today' && document.body.classList.contains('footin') && !document.body.classList.contains('gtall') && window.scrollY > 0 && !kbUp()) window.scrollTo(0, 0); }
   function pagePinSoon() { clearTimeout(pagePinSoon.t); pagePinSoon.t = setTimeout(pagePin, 120); }
   if (window.visualViewport) visualViewport.addEventListener('resize', pagePinSoon);
   document.addEventListener('focusout', pagePinSoon);
@@ -2089,7 +2091,11 @@
   const SAB = () => { let p = $('#sabProbe'); if (!p) { p = document.createElement('div'); p.id = 'sabProbe'; p.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none'; document.body.appendChild(p); } return p.offsetHeight || 0; };
   function sizeGrid() {
     const w = $('#todayList .gwrap'); if (!w || tab !== 'today' || document.body.classList.contains('locked')) return;
-    const top = w.getBoundingClientRect().top + window.scrollY, h = Math.max(300, Math.floor(window.innerHeight - top - 4 - Math.max(SAB(), TBH() && Math.max(TBH(), (parseFloat(getComputedStyle(document.body).paddingBottom) || 0) - 4))));
+    const top = w.getBoundingClientRect().top + window.scrollY, reserve = Math.max(SAB(), ADL() + TBH(), TBH() && Math.max(TBH(), (parseFloat(getComputedStyle(document.body).paddingBottom) || 0) - 4));
+    const avail = Math.floor(window.innerHeight - top - 4 - reserve), h = Math.max(300, avail);
+    // a short screen (phone held sideways): the 300 px grid is taller than the room left, so the page itself may scroll
+    // and is padded by the bottom bars (tab bar, banner ad in the store builds) so the grid's last row can come above them
+    const tall = avail < 300; document.body.classList.toggle('gtall', tall); document.body.style.setProperty('--gpad', tall ? Math.ceil(reserve + 4) + 'px' : '0px');
     if (w.style.height !== h + 'px') w.style.height = h + 'px';
     const g = w.querySelector(':scope > .gfoot'); if (g && g.style.width !== w.clientWidth + 'px') g.style.width = w.clientWidth + 'px';    gFade(w);
   }
@@ -2321,12 +2327,12 @@
   function kbSoon() { clearTimeout(kbT); kbT = setTimeout(kbKeep, 320); }
   function kbKeep() {
     const c = document.activeElement; if (!c || !c.closest || !c.closest('table.grid') || !c.classList.contains('gc')) return;
-    const vv = window.visualViewport, top = (vv ? vv.offsetTop : 0) + 34, bot = (vv ? vv.offsetTop + vv.height : innerHeight) - (COARSE() ? 58 : 6);
+    const vv = window.visualViewport, top = (vv ? vv.offsetTop : 0) + 34, bot = (vv ? vv.offsetTop + vv.height : innerHeight) - (COARSE() ? 58 : 6) - ADL();
     const fix = () => { const r = c.getBoundingClientRect(); return r.bottom > bot ? r.bottom - bot : r.top < top ? r.top - top : 0; };
     let d = fix(); if (!d) return; const w = c.closest('.gwrap'); if (w) w.scrollTop += d; d = fix(); if (d) window.scrollBy(0, d);
     gNavPos();
   }
-  function gNavPos() { const n = $('#gNav'), vv = window.visualViewport; if (!n || n.hidden) return; const kb = vv && innerHeight - vv.height >= 120; n.style.top = Math.round((vv ? vv.offsetTop + vv.height : innerHeight) - n.offsetHeight - 8 - (kb ? 0 : TBH())) + 'px'; snackAvoidNav(); }
+  function gNavPos() { const n = $('#gNav'), vv = window.visualViewport; if (!n || n.hidden) return; const kb = vv && innerHeight - vv.height >= 120; n.style.top = Math.round((vv ? vv.offsetTop + vv.height : innerHeight) - n.offsetHeight - 8 - (kb ? 0 : TBH() + ADL())) + 'px'; snackAvoidNav(); }
   function gNavShow(on) { const n = $('#gNav'); if (!n) return; n.hidden = !(on && COARSE()); gNavPos(); if (n.hidden) snackAvoidNav(); }
   if (window.visualViewport) { visualViewport.addEventListener('resize', () => { gNavPos(); kbSoon(); }); visualViewport.addEventListener('scroll', gNavPos); }
   // the explicit arrow buttons (toolbar ← → and the floating touch bar): same as Shift+Tab / Tab
@@ -3654,7 +3660,7 @@
     const favN = snap => { try { const a = JSON.parse((snap || {})['mb.favs'] || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
     const ROWS = [['encounters', 'Entries (encounters, calls, arrivals)'], ['photos', 'Photos'], ['audit', 'Audit log records (archive in the file, not restored)'], ['favourites', 'Favourite codes'], ['settings', 'Settings'], ['keys', 'Fee Desk items (favourites, province, specialty)']];
     const needUnlock = () => { if (!S) throw new Error('Unlock Medibrisa MedBilling Logs first, then try again.'); };
-    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261208-url-switch-timed-codes', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
+    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261213-url-switch-timed-codes-banner-ads', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
       exportData: async () => {
         needUnlock(); let b = null;
         const v = await ask({ title: 'Export my data', text: MV.T.passExport + ' Keep the file somewhere safe. The audit log goes in the file as an archive; it is not restored on import.', ok: 'Export', fields: [{ id: 'p', label: 'Passcode' }],

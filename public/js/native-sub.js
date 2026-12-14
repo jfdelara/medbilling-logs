@@ -1,32 +1,34 @@
-/* Subscription gate for the App Store / Google Play builds (shared by Medibrisa apps).
+/* "Remove ads" subscription for the App Store / Google Play builds (shared by Medibrisa apps; Medibrisa Software Ltd.).
+   Business model (Jose, 6 Dec 2026): the app is free to use with one small banner ad at the bottom of the screen
+   (js/native-ads.js). A monthly or yearly subscription removes the ads: 3 months free for new subscribers (the
+   introductory offer is set in App Store Connect / Google Play), then the price already set. Nothing is ever locked:
+   there is no paywall, every feature works with or without a subscription.
    Config is read from window.MB_SUB (set just before this script):
-     { app, products: [{id, basePlan, label, per, fallbackPrice}], terms, privacy, color }
-   - The gate switches on only once the store actually offers the subscription on this device (remembered from then on).
-     Until then (TestFlight, before Apple approves the subscription) every feature stays open.
-   - 3 months free for new subscribers (the introductory offer is set in App Store Connect / Google Play).
-   - The answer is cached on the device, so a subscriber keeps working offline.
+     { app, products: [{id, basePlan, label, per, fallbackPrice}], terms, privacy }
+   - The answer is cached on the device, so a subscriber stays ad-free offline.
    - An owner master code or a time-limited access code (MEDI-XXXX-XXXX-XXXX), verified only by hash via
-     js/owner-code.js, grants full access on this device (permanent, or until the timed code expires) and
-     skips the trial / subscription gate. Same hashes as Fee Desk.
-   - Your data never leaves the device; if a subscription ends, the data stays where it is and comes back when you resubscribe.
-   Uses @capgo/native-purchases (MPL-2.0, unmodified). No network requests of its own. */
+     js/owner-code.js, also turns the ads off on this device (Settings > Owner access). Same hashes as Fee Desk.
+   - Your data never leaves the device.
+   Uses @capgo/native-purchases (MPL-2.0, unmodified). No network requests of its own.
+   API for js/native-ads.js and Settings: window.MBSub, window.mbSubEntitled(), mbSubManage(), mbSubRestore();
+   every change fires the document event "mbsub-change". */
 (function () {
   'use strict';
   var C = window.Capacitor, CFG = window.MB_SUB;
   if (!C || !C.isNativePlatform || !C.isNativePlatform() || !CFG) return;
   var P = C.Plugins || {}, NP = P.NativePurchases, PLATFORM = C.getPlatform();
   var KEY = 'mbsub.' + CFG.app, LIVE = 'mbsub.live.' + CFG.app, GRACE = 7 * 864e5;
-  var products = {}, busy = false, gate = null;
+  var products = {}, busy = false, lastMsg = null;
 
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   function ownerOk() { return !!(window.MBOwner && window.MBOwner.hasAccess && window.MBOwner.hasAccess()); }
-  function entitled() {
-    if (ownerOk()) return true;
+  function subscribed() {
     var c = get(KEY); if (!c) return false;
     if (c.expires) return c.expires > Date.now();
     return Date.now() - (c.checkedAt || 0) < GRACE;
   }
+  function entitled() { return ownerOk() || subscribed(); }
   function live() { return get(LIVE) === true; }
   var IDS = CFG.products.map(function (p) { return p.id; });
 
@@ -61,90 +63,54 @@
     var m = String((err && err.message) || err || '');
     if (/cancel/i.test(m)) return null;
     if (/network|offline|internet/i.test(m)) return 'No internet connection. Connect to subscribe or restore.';
+    if (/storefront|unavailable|not available|invalid product/i.test(m)) return 'Remove ads is not available yet. Please try again later.';
     return 'The store could not finish: ' + (m || 'unknown error');
   }
+  function changed() {
+    try { document.dispatchEvent(new Event('mbsub-change')); } catch (e) { /* very old WebView */ }
+  }
   async function act(fn) {
-    if (busy) return; busy = true; render();
-    var msg = null;
-    try { await fn(); await checkStore(); } catch (err) { msg = storeError(err); }
-    busy = false; apply(msg);
+    if (busy) return; busy = true; lastMsg = null; changed();
+    try { await fn(); await checkStore(); } catch (err) { lastMsg = storeError(err); }
+    busy = false; changed();
   }
   function buy(p) {
+    if (typeof p === 'string') p = CFG.products.filter(function (x) { return x.id === p; })[0];
+    if (!p || !NP) return Promise.resolve();
     return act(function () {
       var o = { productIdentifier: p.id, productType: 'subs' };
       if (PLATFORM === 'android') { o.planIdentifier = p.basePlan; var x = products[p.id]; if (x && x.offerToken) o.offerToken = x.offerToken; }
       return NP.purchaseProduct(o);
     });
   }
-
-  function el(tag, attrs, kids) {
-    var e = document.createElement(tag); attrs = attrs || {};
-    Object.keys(attrs).forEach(function (k) { if (k === 'onclick') e.addEventListener('click', attrs[k]); else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); });
-    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
-    return e;
+  function restore() { return act(function () { return NP && NP.restorePurchases(); }); }
+  function manage() { if (NP && NP.manageSubscriptions) NP.manageSubscriptions().catch(function () {}); }
+  function redeem() {
+    if (!(PLATFORM === 'ios' && NP && NP.presentOfferCodeRedeemSheet)) return Promise.resolve();
+    return NP.presentOfferCodeRedeemSheet().then(function () { return act(function () {}); }).catch(function () {});
   }
-  function link(href, text) { var a = el('a', { href: href, text: text }); a.addEventListener('click', function (ev) { ev.preventDefault(); if (P.Browser) P.Browser.open({ url: href }).catch(function () {}); }); return a; }
-  function render(msg) {
-    if (!gate) return;
-    gate.innerHTML = '';
-    var box = el('div', { class: 'mbsub-box' });
-    box.appendChild(el('h2', { text: CFG.title || 'Subscribe to continue' }));
-    box.appendChild(el('p', { text: CFG.pitch || '' }));
-    if (CFG.features) box.appendChild(el('ul', {}, CFG.features.map(function (f) { return el('li', { text: f }); })));
-    CFG.products.forEach(function (p) {
-      var x = products[p.id], price = (x && x.priceString) || p.fallbackPrice;
-      var b = el('button', { class: 'mbsub-plan', type: 'button', onclick: function () { buy(p); } },
-        [el('b', { text: p.label + ': 3 months free' }), el('span', { text: 'then ' + price + ' per ' + p.per })]);
-      b.disabled = busy; box.appendChild(b);
-    });
-    var row = el('div', { class: 'mbsub-row' });
-    var r1 = el('button', { type: 'button', text: 'Restore purchases', onclick: function () { act(function () { return NP.restorePurchases(); }); } }); r1.disabled = busy; row.appendChild(r1);
-    if (PLATFORM === 'ios' && NP && NP.presentOfferCodeRedeemSheet) row.appendChild(el('button', { type: 'button', text: 'Redeem a code', onclick: function () { NP.presentOfferCodeRedeemSheet().then(function () { return act(function () {}); }).catch(function () {}); } }));
-    box.appendChild(row);
-    if (msg) box.appendChild(el('p', { class: 'mbsub-msg', text: msg }));
-    var ownerWrap = el('div', { class: 'mbsub-owner', id: 'mbsubOwnerForm' });
-    ownerWrap.hidden = true;
-    var codeBtn = el('button', { type: 'button', class: 'mbsub-code', text: 'Enter owner or access code', onclick: function () {
-      ownerWrap.hidden = false;
-      codeBtn.hidden = true;
-      if (window.MBOwner && window.MBOwner.mountForm) {
-        window.MBOwner.mountForm(ownerWrap, { inputId: 'mbsubOwnerCode', label: 'Owner or access code', button: 'Redeem', onGranted: function () { apply(); } });
-        var inp = document.getElementById('mbsubOwnerCode');
-        if (inp && inp.focus) inp.focus();
-      } else {
-        ownerWrap.innerHTML = '';
-        ownerWrap.appendChild(el('p', { class: 'mbsub-msg', text: 'Code entry is not available on this build. Update the app, then try again.' }));
-      }
-    } });
-    box.appendChild(codeBtn);
-    box.appendChild(ownerWrap);
-    box.appendChild(el('p', { class: 'mbsub-fine', text: 'Payment is charged to your ' + (PLATFORM === 'android' ? 'Google' : 'Apple') + ' account when the 3 free months end, unless you cancel at least 24 hours before. ' +
-      'The subscription renews automatically at the same price each month or year until you cancel in your ' + storeName() + ' account settings. The free trial is offered once per account. Your data stays on this device either way.' }));
-    box.appendChild(el('p', { class: 'mbsub-fine' }, [link(CFG.terms, 'Terms of use'), ' \u00b7 ', link(CFG.privacy, 'Privacy policy'), ' \u00b7 Medibrisa Software Ltd.']));
-    gate.appendChild(box);
-  }
-  function apply(msg) {
-    var need = live() && !entitled();
-    if (need && !gate) {
-      gate = el('div', { class: 'mbsub-gate', role: 'dialog', 'aria-modal': 'true' });
-      document.body.appendChild(gate);
-    }
-    if (!need && gate) { gate.remove(); gate = null; }
-    render(msg);
-  }
+  function price(p) { var x = products[p.id]; return (x && x.priceString) || p.fallbackPrice; }
 
-  // Styles live in css/native-sub.css (the apps' Content-Security-Policy allows no inline styles).
-
-  // "Manage subscription" for Settings screens: window.mbSubManage()
-  window.mbSubManage = function () { if (NP && NP.manageSubscriptions) NP.manageSubscriptions().catch(function () {}); };
-  window.mbSubRestore = function () { return act(function () { return NP.restorePurchases(); }); };
+  window.MBSub = {
+    cfg: CFG, platform: PLATFORM, storeName: storeName,
+    entitled: entitled, subscribed: subscribed, owner: ownerOk, live: live,
+    busy: function () { return busy; }, message: function () { return lastMsg; },
+    current: function () { return get(KEY); }, price: price,
+    canRedeem: function () { return !!(PLATFORM === 'ios' && NP && NP.presentOfferCodeRedeemSheet); },
+    canManage: function () { return !!(NP && NP.manageSubscriptions); },
+    buy: buy, restore: restore, manage: manage, redeem: redeem
+  };
+  window.mbSubManage = manage;
+  window.mbSubRestore = restore;
   window.mbSubEntitled = entitled;
 
   function start() {
-    apply();
-    Promise.resolve().then(checkStore).then(function () { apply(); }).catch(function () {});
-    Promise.resolve().then(loadProducts).then(function () { apply(); }).catch(function () {});
+    changed();
+    Promise.resolve().then(checkStore).then(changed).catch(function () {});
+    Promise.resolve().then(loadProducts).then(changed).catch(function () {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  if (P.App && P.App.addListener) P.App.addListener('resume', function () { checkStore().then(function () { apply(); }).catch(function () {}); });
+  if (P.App && P.App.addListener) P.App.addListener('resume', function () { checkStore().then(changed).catch(function () {}); });
+  document.addEventListener('mb-owner-unlock', changed);
+  document.addEventListener('mb-owner-lock', changed);
 })();

@@ -1,4 +1,5 @@
-// Node tests for the native subscription gate + owner-code wiring (no browser).
+// Node tests for the native "Remove ads" subscription (no paywall since 13 Dec 2026: free with one bottom banner,
+// Jose 6 Dec 2026) + owner-code wiring (no browser).
 // Run: node tests/native-sub.test.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
@@ -14,15 +15,15 @@ function plaintextCodes(s) {
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
 ok(/if \(!C \|\| !C\.isNativePlatform \|\| !C\.isNativePlatform\(\) \|\| !CFG\) return/.test(sub), 'native-sub.js no-ops unless Capacitor is native');
-ok(/function ownerOk\(\)/.test(sub) && /if \(ownerOk\(\)\) return true/.test(sub), 'entitled() is true when MBOwner.hasAccess() (permanent or unexpired timed)');
-ok(/mbsubOwnerForm/.test(sub) && /mountForm/.test(sub) && /Enter owner or access code/.test(sub), 'paywall exposes Enter owner or access code under Restore/Redeem');
-ok(/mbsub-code/.test(sub) && /mbsub-code/.test(css), 'code-entry control is a full-width paywall button');
-ok(/Medibrisa Software Ltd/.test(sub), 'paywall names Medibrisa Software Ltd');
+ok(/function ownerOk\(\)/.test(sub) && /return ownerOk\(\) \|\| subscribed\(\)/.test(sub), 'entitled() (ads off) is true for MBOwner.hasAccess() or an active Remove-ads subscription');
+ok(!/mbsub-gate/.test(sub) && !/aria-modal/.test(sub), 'no paywall: native-sub.js never builds a blocking subscription gate (free with banner, Jose 6 Dec 2026)');
+ok(/mbsub-change/.test(sub) && /window\.MBSub = /.test(sub), 'native-sub.js exposes window.MBSub and fires mbsub-change for js/native-ads.js');
+ok(/Medibrisa Software Ltd/.test(sub), 'native-sub.js names Medibrisa Software Ltd');
 ok(/js\/owner-code\.js/.test(sub), 'native-sub.js points at hash-only owner-code.js');
 ok(plaintextCodes(sub).length === 0 && plaintextCodes(cfg).length === 0, 'native-sub sources embed no plaintext owner code');
 ok(/ca\.jfdelara\.mblogs\.yearly/.test(cfg) && /ca\.jfdelara\.mblogs\.monthly/.test(cfg), 'mbsub-config.js has yearly and monthly product ids');
 ok(/CA\$129\.99/.test(cfg) && /CA\$14\.99/.test(cfg), 'fallback prices are CA$129.99 / CA$14.99');
-ok(/\.mbsub-gate/.test(css) && /\.mbsub-owner/.test(css), 'native-sub.css styles the gate and owner form');
+ok(/\.mbowner-row/.test(css) && /\.mbowner-msg/.test(css), 'native-sub.css styles the owner-code form (Settings > Owner access)');
 ok(/css\/native-sub\.css/.test(html) && /js\/mbsub-config\.js/.test(html) && /js\/native-sub\.js/.test(html), 'index.html loads native-sub css/config/js');
 ok(html.indexOf('js/owner-code.js') < html.indexOf('js/mbsub-config.js') && html.indexOf('js/mbsub-config.js') < html.indexOf('js/native-sub.js'), 'script order is owner-code, mbsub-config, native-sub');
 ok(/css\/native-sub\.css/.test(sw) && /js\/native-sub\.js/.test(sw) && /js\/mbsub-config\.js/.test(sw), 'service worker caches native-sub assets');
@@ -117,7 +118,9 @@ function flush(ms) {
   const doc = node('#document');
   doc.body = body;
   doc.readyState = 'complete';
+  let changes = 0;
   doc.addEventListener = function () {};
+  doc.dispatchEvent = function (ev) { if (ev && ev.type === 'mbsub-change') changes++; return true; };
   doc.createElement = function (tag) { return node(tag); };
   doc.createTextNode = function (t) { const x = node('#text'); x.textContent = t; return x; };
   doc.getElementById = function (id) { return walk(body, []).find(x => x.id === id) || null; };
@@ -129,7 +132,7 @@ function flush(ms) {
   };
   const sandbox = {
     crypto: { subtle: crypto.webcrypto.subtle },
-    TextEncoder, Date, console, URLSearchParams,
+    TextEncoder, Date, console, URLSearchParams, Event: class { constructor(t) { this.type = t; } },
     localStorage: store,
     document: doc,
     window: null,
@@ -143,40 +146,28 @@ function flush(ms) {
   sandbox.globalThis = sandbox;
   vm.runInNewContext(ownerSrc + '\n' + cfg + '\n' + sub, sandbox);
   await flush();
-  ok(typeof sandbox.mbSubEntitled === 'function', 'native Capacitor + NativePurchases installs the paywall (mbSubEntitled)');
-  ok(sandbox.mbSubEntitled() === false, 'with live products and no purchase, entitled() is false');
-  const gate = body.children.find(x => (x.className || x.attrs.class) === 'mbsub-gate' || x.getAttribute('class') === 'mbsub-gate');
-  ok(!!gate, 'paywall modal is attached when live() && !entitled()');
-  const openBtn = gate && byText(gate, 'Enter owner or access code');
-  ok(!!openBtn && openBtn.getAttribute('class') === 'mbsub-code', 'paywall shows a full-width Enter owner or access code button');
-  ok(!!byText(gate, 'Restore purchases'), 'Restore purchases stays on the paywall');
-  ok(!!byText(gate, 'Redeem a code'), 'iOS Apple offer-code Redeem a code stays distinct from owner entry');
-
-  openBtn.click();
-  const input = doc.getElementById('mbsubOwnerCode');
-  const redeemBtn = gate && byText(gate, 'Redeem');
-  ok(!!input && input.getAttribute('placeholder') === 'MEDI-XXXX-XXXX-XXXX', 'button opens an owner/access code input with the MEDI placeholder');
-  ok(input.getAttribute('autocapitalize') === 'characters', 'code input autocapitalizes');
-  ok(!!redeemBtn, 'opened form has a Redeem button');
+  ok(typeof sandbox.mbSubEntitled === 'function' && !!sandbox.MBSub, 'native Capacitor + NativePurchases installs the Remove-ads API (mbSubEntitled, MBSub)');
+  ok(sandbox.mbSubEntitled() === false, 'with live products and no purchase, entitled() is false (ads show)');
+  ok(sandbox.MBSub.live() === true && sandbox.MBSub.price(sandbox.MB_SUB.products[0]) === 'CA$129.99', 'store price is read for the yearly plan');
+  ok(!walk(body, []).some(x => /mbsub-gate/.test(x.className || x.getAttribute('class') || '')), 'no paywall modal is ever attached: every feature stays open');
+  ok(changes > 0, 'mbsub-change fires after the store check');
 
   const origRedeem = sandbox.MBOwner.redeem.bind(sandbox.MBOwner);
   sandbox.MBOwner.redeem = function (code, opts) {
     return origRedeem(code, Object.assign({}, opts, { salt: dummySalt, hash: dummyHash }));
   };
+  const r0 = await sandbox.MBOwner.redeem('nope', {});
+  ok(!(r0 && r0.ok) && sandbox.mbSubEntitled() === false, 'a wrong owner code changes nothing');
+  const r1 = await sandbox.MBOwner.redeem(dummyCode, {});
+  ok(r1 && r1.ok && sandbox.MBOwner.hasAccess(store), 'valid owner code grants access');
+  ok(sandbox.mbSubEntitled() === true, 'valid owner code makes entitled() true (ads off on this device)');
 
-  input.value = 'nope';
-  redeemBtn.click();
-  await flush();
-  const err = walk(gate, []).find(x => x.className === 'mbowner-msg');
-  ok(err && err.textContent === 'That code was not accepted.', 'wrong code shows an inline error and leaves the paywall up');
-  ok(body.children.indexOf(gate) > -1, 'paywall stays after a rejected code');
-
-  input.value = dummyCode;
-  redeemBtn.click();
-  await flush();
-  ok(sandbox.MBOwner.hasAccess(store), 'valid owner code grants access');
-  ok(sandbox.mbSubEntitled() === true, 'valid owner code makes entitled() true');
-  ok(body.children.indexOf(gate) < 0, 'valid owner code dismisses the paywall immediately');
+  sandbox.MBOwner.clearForTests(store);
+  ok(!sandbox.MBOwner.hasAccess(store) && sandbox.mbSubEntitled() === false, 'without the owner code and without a subscription the ads show again');
+  store.setItem('mbsub.mblogs', JSON.stringify({ productId: 'ca.jfdelara.mblogs.monthly', expires: Date.now() + 864e5, checkedAt: Date.now() }));
+  ok(sandbox.MBSub.subscribed() === true && sandbox.mbSubEntitled() === true, 'an active monthly subscription turns the ads off');
+  store.setItem('mbsub.mblogs', JSON.stringify({ productId: 'ca.jfdelara.mblogs.monthly', expires: Date.now() - 1000, checkedAt: Date.now() }));
+  ok(sandbox.MBSub.subscribed() === false, 'an expired subscription shows ads again');
 
   console.log(fails ? 'FAILS ' + fails : 'ALL PASS');
   process.exit(fails ? 1 : 0);

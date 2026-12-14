@@ -86,11 +86,11 @@ ok(/id="ownerCard"/.test(html) && html.indexOf('id="ownerCard"') < html.indexOf(
 ok(/id="spSettings"/.test(html), 'shared Settings block stays expanded');
 ok(/id="rFrom"/.test(html) && /<details class="card fold">[\s\S]*id="rFrom"/.test(html), 'History report is a folded secondary section');
 
-ok(/function ownerOk\(\)/.test(sub) && /if \(ownerOk\(\)\) return true/.test(sub), 'native paywall entitled() is true for an owner-code match');
-ok(/onGranted: function \(\) \{ apply\(\); \}/.test(sub), 'owner redeem on the paywall re-runs apply() and drops the gate');
-ok(/var need = live\(\) && !entitled\(\)/.test(sub), 'pay or redeem screen is skipped when entitled (including owner)');
+ok(/function ownerOk\(\)/.test(sub) && /return ownerOk\(\) \|\| subscribed\(\)/.test(sub), 'native entitled() (ads off) is true for an owner-code match');
+ok(/mb-owner-unlock/.test(sub) && /mbsub-change/.test(sub), 'an owner code re-checks the ads (mbsub-change)');
+ok(!/mbsub-gate/.test(sub), 'no pay-or-redeem screen at all: the app is free with a bottom banner (Jose, 6 Dec 2026)');
 
-ok(/bl-v13-20261208-url-switch-timed-codes/.test(sw) && /bl-v13-20261208-url-switch-timed-codes/.test(app), 'cache/version string bumped');
+ok(/bl-v13-20261213-url-switch-timed-codes-banner-ads/.test(sw) && /bl-v13-20261213-url-switch-timed-codes-banner-ads/.test(app), 'cache/version string bumped');
 ok(/js\/owner-code\.js/.test(sw), 'service worker caches owner-code.js');
 
 console.log(fails ? 'FAILS ' + fails : 'ALL PASS');

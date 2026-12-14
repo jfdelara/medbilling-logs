@@ -255,7 +255,8 @@
       var go = (g.MBOwner && typeof g.MBOwner.redeem === 'function') ? g.MBOwner.redeem : redeem;
       go(input.value, opts).then(function (r) {
         btn.disabled = false;
-        if (r.ok) { input.value = ''; paintStatus(root, opts); if (typeof opts.onGranted === 'function') opts.onGranted(); }
+        if (r.ok) { input.value = ''; paintStatus(root, opts); if (typeof opts.onGranted === 'function') opts.onGranted();
+          try { if (g.document && g.document.dispatchEvent && typeof Event === 'function') g.document.dispatchEvent(new Event('mb-owner-unlock')); } catch (e) { /* no DOM */ } }   // store builds: ads off at once
         else if (r.expired && r.rec && r.rec.exp) {
           input.value = '';
           paintForm(root, opts, new Date(r.rec.exp));
