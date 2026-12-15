@@ -207,6 +207,10 @@ body.locked .lock{display:flex;min-height:100vh;min-height:100dvh;align-items:ce
 .drow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #f1f5f9;padding:4px 0;font-size:.8rem}
 .res ul{margin:0;padding-left:18px}.res li{margin:0;padding:4px 0;font-size:.88rem;line-height:1.35}
 .resd{display:block;font-size:.76rem;color:var(--muted);line-height:1.3;margin:-2px 0 3px}
+/* Clinical Resources list (Medibrisa rule 7) */
+.crh{font-size:1rem;margin:12px 0 6px;color:var(--ink)}
+.cracc{display:inline-block;font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px;white-space:nowrap}
+@media(pointer:coarse){#tab-res .crsec li{padding:8px 0}}
 .draft{font-size:.66rem;font-weight:600;background:#fef5d8;color:#8a4b0c;border-radius:999px;padding:1px 7px;vertical-align:middle}
 .retflags{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.retflags .chk{margin:3px 0}
 .tiny{font-size:.68rem}.padd{padding:6px}
@@ -449,7 +453,7 @@ dialog.sheet .dlg>p{margin:0 0 6px}
   /* Settings and Resources: cards in columns */
   #tab-data,#tab-res{columns:2;column-gap:14px}
   #tab-data>.card,#tab-res>.card{break-inside:avoid;display:inline-block;width:100%;margin:0 0 10px}
-  #tab-res>p{column-span:all}
+  #tab-res>p,#tab-res>.crh{column-span:all}
   /* dialogs a little roomier */
   dialog{width:min(600px,calc(100vw - 32px))}
   dialog.tldlg{width:min(720px,calc(100vw - 32px))}
@@ -884,7 +888,7 @@ table.grid tfoot tr.gts>td{overflow:visible}
   #tab-data>.card p,#tab-res>.card p,#tab-res>p,#tab-data>p,#tab-history>p{max-width:900px}
   /* Resources: a few long cards → a grid uses the width (CSS columns left the right half empty) */
   #tab-res{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:0 14px;align-items:start}
-  #tab-res>p{grid-column:1/-1}
+  #tab-res>p,#tab-res>.crh{grid-column:1/-1}
 }
 @media (min-width:1700px) and (hover:hover) and (pointer:fine){
   #tab-data{columns:4}

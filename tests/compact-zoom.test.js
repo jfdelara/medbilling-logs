@@ -90,7 +90,7 @@ ok(/function ownerOk\(\)/.test(sub) && /return ownerOk\(\) \|\| subscribed\(\)/.
 ok(/mb-owner-unlock/.test(sub) && /mbsub-change/.test(sub), 'an owner code re-checks the ads (mbsub-change)');
 ok(!/mbsub-gate/.test(sub), 'no pay-or-redeem screen at all: the app is free with a bottom banner (Jose, 6 Dec 2026)');
 
-ok(/bl-v13-20261213-url-switch-timed-codes-banner-ads/.test(sw) && /bl-v13-20261213-url-switch-timed-codes-banner-ads/.test(app), 'cache/version string bumped');
+ok(/bl-v13-20261214-url-switch-timed-codes-banner-ads-clinical-resources/.test(sw) && /bl-v13-20261214-url-switch-timed-codes-banner-ads-clinical-resources/.test(app), 'cache/version string bumped');
 ok(/js\/owner-code\.js/.test(sw), 'service worker caches owner-code.js');
 
 console.log(fails ? 'FAILS ' + fails : 'ALL PASS');

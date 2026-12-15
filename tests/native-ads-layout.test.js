@@ -101,7 +101,7 @@ async function check(p, L, what) {
       await p.keyboard.press('Escape').catch(() => {}); }
     for (const t of ['history', 'claims', 'res', 'data', 'fav']) {
       await p.click(`#tabs [data-tab="${t}"]`); await p.waitForTimeout(500);
-      if (t === 'data') await p.evaluate(() => document.querySelectorAll('#tab-data details').forEach(d => { d.open = true; }));
+      if (t === 'data' || t === 'res') await p.evaluate(t => document.querySelectorAll('#tab-' + t + ' details').forEach(d => { d.open = true; }), t);
       await check(p, L, `${t} tab`);
     }
     // Settings > Ads card
