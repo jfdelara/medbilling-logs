@@ -85,7 +85,9 @@
   }
   function restore() { return act(function () { return NP && NP.restorePurchases(); }); }
   function manage() { if (NP && NP.manageSubscriptions) NP.manageSubscriptions().catch(function () {}); }
+  // iPhone/iPad: Apple's offer-code sheet. Android: Google Play's own redeem page (promo codes).
   function redeem() {
+    if (PLATFORM === 'android') { window.open('https://play.google.com/redeem', '_blank'); return Promise.resolve(); }
     if (!(PLATFORM === 'ios' && NP && NP.presentOfferCodeRedeemSheet)) return Promise.resolve();
     return NP.presentOfferCodeRedeemSheet().then(function () { return act(function () {}); }).catch(function () {});
   }
@@ -96,7 +98,7 @@
     entitled: entitled, subscribed: subscribed, owner: ownerOk, live: live,
     busy: function () { return busy; }, message: function () { return lastMsg; },
     current: function () { return get(KEY); }, price: price,
-    canRedeem: function () { return !!(PLATFORM === 'ios' && NP && NP.presentOfferCodeRedeemSheet); },
+    canRedeem: function () { return PLATFORM === 'android' || !!(PLATFORM === 'ios' && NP && NP.presentOfferCodeRedeemSheet); },
     canManage: function () { return !!(NP && NP.manageSubscriptions); },
     buy: buy, restore: restore, manage: manage, redeem: redeem
   };

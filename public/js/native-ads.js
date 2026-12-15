@@ -71,22 +71,29 @@
   var P = C.Plugins || {};
   var PLATFORM = C.getPlatform();
   var AD_UNIT = UNITS[PLATFORM];
-  var shown = false, starting = false, listening = false;
+  var shown = false, starting = false, listening = false, bannerW = 0, lastTry = 0;
 
   function adFree() { return !!(g.MBSub && g.MBSub.entitled && g.MBSub.entitled()); }
 
   // ---- banner ---------------------------------------------------------------------------------------
-  function onSize(info) { var h = heightOf(info); if (h > 0) { shown = true; applyHeight(h); } }   // a 0 during load keeps the reserve
+  // The ad arrives after showBanner() has already answered. If the store confirmed a subscription in between (every
+  // renewal does this at launch), removeBanner() found no banner to remove yet and the iPhone plugin still adds the
+  // late one: take it away here, so a subscriber never sees an ad.
+  function late() { if (!adFree()) return false; hideBanner(true); return true; }
+  function onSize(info) {
+    var h = heightOf(info);
+    if (h > 0 && !late()) { shown = true; applyHeight(h); }   // a 0 during load keeps the reserve
+  }
   function listen(A) {
     if (listening || !A || !A.addListener) return;
     listening = true;
     A.addListener('bannerAdSizeChanged', onSize);
-    A.addListener('bannerAdLoaded', function (info) { onSize(info); if (A.getBannerSize) A.getBannerSize().then(onSize).catch(function () {}); });
+    A.addListener('bannerAdLoaded', function (info) { if (late()) return; onSize(info); if (A.getBannerSize) A.getBannerSize().then(onSize).catch(function () {}); });
     A.addListener('bannerAdFailedToLoad', function () { shown = false; applyHeight(0); });
   }
   async function showBanner() {
     var A = P.AdMob; if (!A || shown || starting || adFree() || !AD_UNIT) return;
-    starting = true;
+    starting = true; lastTry = Date.now(); bannerW = width();
     try {
       await A.initialize({ initializeForTesting: TEST });
       listen(A);
@@ -98,12 +105,35 @@
     starting = false;
     if (adFree()) hideBanner();   // subscribed while it was loading
   }
-  async function hideBanner() {
-    var A = P.AdMob;
-    try { if (A && shown) await A.removeBanner(); } catch (e) { /* already gone */ }
+  async function hideBanner(force) {
+    var A = P.AdMob, had = shown || force === true;
     shown = false;
     applyHeight(0);
+    try { if (A && had) await A.removeBanner(); } catch (e) { /* already gone */ }
   }
+  // The plugin sizes the banner once, for the width it was created at. After the device is turned (or an iPad window is
+  // resized) ask for a new one; the space stays reserved meanwhile. Layout width, so pinch zoom, the keyboard and the
+  // synthetic "resize" of notify() never reload the ad.
+  function width() { var r = root(); return Math.round((r && r.clientWidth) || Number(g.innerWidth) || 0); }
+  var turnTimer = null;
+  function onTurn() {
+    if (width() === bannerW) return;
+    clearTimeout(turnTimer);
+    turnTimer = setTimeout(async function () {
+      if (starting) { onTurn(); return; }
+      if (!shown || adFree() || width() === bannerW) return;
+      try { await P.AdMob.removeBanner(); } catch (e) { /* already gone */ }
+      shown = false;
+      showBanner();
+    }, 400);
+  }
+  // Back online or back in the app: a banner that could not load gets another try, at most every 30 seconds.
+  function retry() {
+    if (document.visibilityState === 'hidden') return;
+    if (!shown && !starting && !adFree() && Date.now() - lastTry > 30000) showBanner();
+  }
+  if (g.addEventListener) { g.addEventListener('resize', onTurn); g.addEventListener('online', retry); }
+  document.addEventListener('visibilitychange', retry);
   function apply() { if (adFree()) hideBanner(); else showBanner(); render(); }
 
   // iPhone/iPad on-screen keyboard: it covers the banner, so bottom sheets sit on the keyboard instead of above an

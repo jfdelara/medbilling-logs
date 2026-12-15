@@ -46,7 +46,8 @@ function fakeRoot() {
 // ---- native: banner shown when not ad-free, removed when the subscription / owner code turns ads off
 (async () => {
   const r = fakeRoot(), calls = [];
-  let free = false; const listeners = {};
+  let free = false, now = 0; const listeners = {}, adEv = {}, win = {}; r.clientWidth = 320;
+  const fire = (m, n, i) => (m[n] || []).forEach(fn => fn(i)), count = n => calls.filter(c => c[0] === n).length, wait = ms => new Promise(res => setTimeout(res, ms));
   const owner = { parentNode: { insertBefore() {} } };
   const doc = {
     documentElement: r, readyState: 'complete', body: { appendChild() {} },
@@ -60,11 +61,11 @@ function fakeRoot() {
     showBanner: async o => { calls.push(['showBanner', o]); },
     removeBanner: async () => { calls.push(['removeBanner']); },
     getBannerSize: async () => ({ width: 320, height: 50 }),
-    addListener() {}
+    addListener(n, fn) { (adEv[n] = adEv[n] || []).push(fn); }
   };
   const MBSub = { entitled: () => free, subscribed: () => free, storeName: () => 'App Store', busy: () => false, current: () => null, live: () => true,
     cfg: { products: [], terms: 't', privacy: 'p' }, canRedeem: () => true, canManage: () => true, message: () => null, platform: 'ios', price: () => '' };
-  const g = { document: doc, innerHeight: 667, setTimeout, clearTimeout, setInterval: () => 0, dispatchEvent() {}, Event: class { constructor(t) { this.type = t; } },
+  const g = { document: doc, innerHeight: 667, Date: class extends Date { static now() { return Date.now() + now; } }, addEventListener: (t, fn) => { (win[t] = win[t] || []).push(fn); }, setTimeout, clearTimeout, setInterval: () => 0, dispatchEvent() {}, Event: class { constructor(t) { this.type = t; } },
     Capacitor: { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { AdMob } }, MBSub };
   g.window = g; vm.runInNewContext(ads, g);
   await new Promise(res => setTimeout(res, 30));
@@ -74,6 +75,14 @@ function fakeRoot() {
   free = true; (listeners['mbsub-change'] || []).forEach(fn => fn());
   await new Promise(res => setTimeout(res, 30));
   ok(calls.some(c => c[0] === 'removeBanner') && !r.cls.has('has-ad') && r.props['--ad-h'] === '0px', 'Remove ads / owner code: banner removed and no reserved space');
+  // ---- 15 Dec 2026: late ad, rotation, no internet
+  let n = count('removeBanner'); fire(adEv, 'bannerAdSizeChanged', { height: 50 }); fire(adEv, 'bannerAdLoaded', {}); await wait(20);
+  ok(count('removeBanner') > n && !r.cls.has('has-ad'), 'an ad that was still loading when the subscription was confirmed is taken away again');
+  free = false; fire(listeners, 'mbsub-change'); await wait(30); n = count('showBanner');
+  fire(win, 'resize'); await wait(450); ok(count('showBanner') === n, 'same width (keyboard, pinch zoom, re-fit): the ad is not reloaded');
+  r.clientWidth = 568; fire(win, 'resize'); await wait(450); ok(count('showBanner') === n + 1 && r.cls.has('has-ad'), 'turned sideways: a banner of the new width, its space kept');
+  fire(adEv, 'bannerAdFailedToLoad', {}); ok(!r.cls.has('has-ad'), 'no ad could load: no reserved space');
+  fire(win, 'online'); await wait(20); ok(count('showBanner') === n + 1, 'not retried at once'); now = 31000; fire(win, 'online'); await wait(20); ok(count('showBanner') === n + 2, 'tried again when back online');
   console.log(fails ? 'FAILS ' + fails : 'ALL PASS');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
