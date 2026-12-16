@@ -11,11 +11,12 @@
 (function (g) {
   'use strict';
   var DEFAULT_MIN = 50, DEFAULT_MAX = 90;
-  // Google's published TEST ad units (https://developers.google.com/admob/ios/test-ads, /android/test-ads).
-  // Replace with the real Medibrisa MedBilling Logs units once Jose has created them in AdMob (publisher
-  // ca-app-pub-4400728693104323, the same account as Fee Desk); set TEST to false at the same time.
-  var UNITS = { ios: 'ca-app-pub-3940256099942544/2934735716', android: 'ca-app-pub-3940256099942544/6300978111' };
-  var TEST = true;
+  // iPhone and iPad: the real Medibrisa unit (AdMob account ca-app-pub-4400728693104323, made 15 Dec 2026).
+  // Android: Google's published TEST unit until an Android AdMob app exists (then change its id here, its app id in
+  // AndroidManifest.xml and TEST.android together).
+  // The iPhone project (on the Mac) must carry the matching app id in Info.plist: ca-app-pub-4400728693104323~6450570574.
+  var UNITS = { ios: 'ca-app-pub-4400728693104323/9155615800', android: 'ca-app-pub-3940256099942544/6300978111' };
+  var TEST = { ios: false, android: true };
 
   function defaultHeight() {
     var h = 0;
@@ -95,10 +96,10 @@
     var A = P.AdMob; if (!A || shown || starting || adFree() || !AD_UNIT) return;
     starting = true; lastTry = Date.now(); bannerW = width();
     try {
-      await A.initialize({ initializeForTesting: TEST });
+      await A.initialize({ initializeForTesting: TEST[PLATFORM] !== false });
       listen(A);
       applyHeight(defaultHeight());   // reserve before the banner paints, so it can never cover anything
-      await A.showBanner({ adId: AD_UNIT, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, npa: true, isTesting: TEST });
+      await A.showBanner({ adId: AD_UNIT, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, npa: true, isTesting: TEST[PLATFORM] !== false });
       shown = true;
       if (A.getBannerSize) A.getBannerSize().then(onSize).catch(function () {});
     } catch (e) { shown = false; applyHeight(0); }

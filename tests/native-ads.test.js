@@ -11,8 +11,8 @@ const allJs = fs.readdirSync(path.join(ROOT, 'public', 'js')).filter(f => f.ends
 ok(!/Interstitial|RewardVideo|Rewarded|AppOpen|showRewardInterstitial/i.test(allJs.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), 'rule 8: no interstitial, rewarded, video or app-open ad calls anywhere in the app code');
 ok((ads.match(/showBanner\(\{/g) || []).length === 1 && /position: 'BOTTOM_CENTER'/.test(ads), 'rule 8: exactly one banner, at the bottom');
 ok(/npa: true/.test(ads), 'non-personalised ads only (npa)');
-ok(/ios: 'ca-app-pub-3940256099942544\/2934735716'/.test(ads) && /android: 'ca-app-pub-3940256099942544\/6300978111'/.test(ads), "Google's published test banner units until Jose creates the real MedBilling Logs units");
-ok(/var TEST = true;/.test(ads) && /initializeForTesting: TEST/.test(ads), 'test mode is on while the test units are used');
+ok(/ios: 'ca-app-pub-4400728693104323\/9155615800'/.test(ads) && /android: 'ca-app-pub-3940256099942544\/6300978111'/.test(ads), "iPhone: the real MedBilling Logs unit; Android: Google's test unit until its AdMob app exists");
+ok(/var TEST = \{ ios: false, android: true \};/.test(ads) && /initializeForTesting: TEST\[PLATFORM\] !== false/.test(ads) && /isTesting: TEST\[PLATFORM\] !== false/.test(ads), 'test mode is on exactly where the test unit is used');
 // ---- rule 6: nothing under the banner
 ok(/html\.native\.has-ad\{--adlift:calc\(var\(--ad-h\) \+ var\(--ad-b\)\)\}/.test(css), 'rule 6: --adlift = banner height + bottom safe-area inset');
 ok(/html\{--ad-h:0px;--adlift:0px\}/.test(css), 'no ad: no reserved space');
