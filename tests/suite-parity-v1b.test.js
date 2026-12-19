@@ -28,17 +28,20 @@ async function boot(browser, vp) {
     const w = vp.width, { ctx, p } = await boot(browser, vp);
     // M15 toolbar: icon + short visible label + aria-label, shared .sptb style
     const tb = await p.evaluate(L => Object.keys(L).map(id => { const b = document.getElementById(id); if (!b) return { id, miss: 1 }; if (!b.getClientRects().length) return { id, hidden: 1 }; const l = b.querySelector('.stl'), cs = getComputedStyle(b);
-      return { id, sptb: b.classList.contains('sptb'), lbl: l ? l.textContent.trim() : '', lv: !!l && l.getClientRects().length > 0 && getComputedStyle(l).display !== 'none', aria: b.getAttribute('aria-label') || '', br: cs.borderTopLeftRadius }; }), LABELS);
-    const bad = tb.filter(t => !t.hidden && (t.miss || !t.sptb || !t.lv || !t.lbl.includes(LABELS[t.id]) || !t.aria));
-    ok(bad.length === 0, `${w}: M15 toolbar buttons have shared style, visible short label, aria-label ${JSON.stringify(bad)}`);
+      return { id, sptb: b.classList.contains('sptb'), lbl: l ? l.textContent.trim() : '', lv: !!l && l.getClientRects().length > 0 && getComputedStyle(l).display !== 'none', iv: !!b.querySelector('.sti') && b.querySelector('.sti').getClientRects().length > 0, aria: b.getAttribute('aria-label') || '', br: cs.borderTopLeftRadius }; }), LABELS);
+    // compact chrome (bc66f03, matching Fee Desk 1.3.3): on phones (≤480 px) a button with an icon shows the icon only; its short label
+    // stays in the button and its aria-label still names it. Wider screens show the label.
+    const bad = tb.filter(t => !t.hidden && (t.miss || !t.sptb || !(t.lv || (w <= 480 && t.iv)) || !t.lbl.includes(LABELS[t.id]) || !t.aria));
+    ok(bad.length === 0, `${w}: M15 toolbar buttons have shared style, visible short label (icon only on phones), aria-label ${JSON.stringify(bad)}`);
     ok(tb.filter(t => !t.hidden).length >= 6 && tb.filter(t => !t.hidden).every(t => t.br === '12px'), `${w}: M15 toolbar radius matches Fee Desk toolbar (12px)`);
     // M11: Logs search button visible 'Search'
     const sb = tb.find(t => t.id === 'ptSearchBtn'); ok(sb && sb.lbl === 'Search' && /Search/.test(sb.aria), `${w}: M11 search button shows 'Search' ${JSON.stringify(sb)}`);
     // M6 header colour + clock font
-    const hd = await p.evaluate(() => { const h = document.querySelector('header.top'), t = h.querySelector('.title'), c = h.querySelector('.clock'), tc = getComputedStyle(t), cc = c && getComputedStyle(c);
+    const hd = await p.evaluate(() => { const h = document.querySelector('header.top'), t = h.querySelector('.title'), c0 = h.querySelector('.clock'), c = c0 && c0.getClientRects().length ? c0 : null, tc = getComputedStyle(t), cc = c && getComputedStyle(c);
       return { bg: getComputedStyle(h).backgroundColor, tfont: tc.font, clock: !!c, cw: cc && cc.fontWeight, cs: cc && cc.fontSize, cf: cc && cc.fontFamily, tw: tc.fontWeight, ts: tc.fontSize, tf: tc.fontFamily, cmid: c && Math.abs((c.getBoundingClientRect().top + c.getBoundingClientRect().bottom) - (t.getBoundingClientRect().top + t.getBoundingClientRect().bottom)) / 2 }; });
     ok(hd.bg === fdRef.bg && hd.bg === 'rgb(15, 118, 110)', `${w}: M6 header colour same as Fee Desk (${hd.bg} vs ${fdRef.bg})`);
-    ok(hd.clock && hd.cw === hd.tw && hd.cs === hd.ts && hd.cf === hd.tf && hd.cmid <= 4, `${w}: M6 clock in Logs uses header font + placement ${JSON.stringify(hd)}`);
+    // compact chrome hides the header clock at ≤400 px (no room beside the title and Lock); where it shows, it matches the title
+    ok(w <= 400 ? !hd.clock : (hd.clock && hd.cw === hd.tw && hd.cs === hd.ts && hd.cf === hd.tf && hd.cmid <= 4), `${w}: M6 clock in Logs uses header font + placement (hidden at ≤400 px) ${JSON.stringify(hd)}`);
     // M14 chips: premStrip .pi use shared chip
     const ch = await p.evaluate(() => [...document.querySelectorAll('#premStrip .pi, .premstrip .pi')].map(e => { const cs = getComputedStyle(e); return { sp: e.classList.contains('spchip'), r: cs.borderTopLeftRadius, bw: cs.borderTopWidth, ff: cs.fontFamily }; }));
     ok(ch.length > 0 && ch.every(c => c.sp && fdRef.chip && c.bw === fdRef.chip.bw && c.ff === fdRef.chip.ff), `${w}: M14 status chips use the shared chip (${ch.length}) ${JSON.stringify(ch[0])} ref ${JSON.stringify(fdRef.chip)}`);

@@ -204,7 +204,9 @@ async function suite(browser, o, label, touch) {
     return { a, b, c, d };
   }, { FD });
   ok(ns.a === 404 && /"held":true/.test(ns.b), `Logs: NS code data not served (${ns.a}) and listed as held`);
-  ok(ns.c === 404 && /"status":"soon"/.test(ns.d), `Fee Desk: NS data not served (${ns.c}), status "soon" (permission pending)`);
+  // Fee Desk privacy-link-b4 (92ef7f5, 30 Oct) took NS out of its province list altogether (REMOVED_JUR in site/js/app.js), so it is
+  // either still listed as "soon" or not listed at all; its data must never be served
+  ok(ns.c === 404 && (/"status":"soon"/.test(ns.d) || ns.d === '{}'), `Fee Desk: NS data not served (${ns.c}), listed as "soon" or not listed (${ns.d})`);
   await ctx.close();
   console.log('console errors:', errors.length ? errors.join(' | ') : 'none'); if (errors.length) fails++;
   console.log(fails ? `${fails} FAILURE(S)` : 'ALL PASS'); await browser.close(); process.exit(fails ? 1 : 0);

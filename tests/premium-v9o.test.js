@@ -121,6 +121,7 @@ async function desktop(browser) {
   ok(/TEV ×03, CMGP/.test(ex.md), 'Markdown / PDF / Word show "TEV ×03"');
   // Settings: limits (official, set by you), pop-up switch, holidays
   await p.click('#tabs [data-tab="data"]'); await p.locator('#premCard').scrollIntoViewIfNeeded();
+  if (!(await p.evaluate(() => document.querySelector('#premCard').open))) await p.click('#premCard > summary');   // compact chrome (bc66f03) folds this Settings card: open it, as a user would
   const rows = await p.evaluate(() => [...document.querySelectorAll('#premRows tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
   ok(rows.length === 6 && /^TNTA NTAM any day 00:00–06:59 28/.test(rows[0]) && /^TEV EV Mon–Fri 17:00–21:59 20/.test(rows[1]) && /^TDES WK designated holidays 07:00–21:59 60/.test(rows[5]), `Settings lists the six modifiers with official maximums (${rows.join(' | ')})`);
   await p.fill('#premRows [data-pmax="TEV"]', '30'); await p.press('#premRows [data-pmax="TEV"]', 'Tab'); await p.waitForTimeout(300);

@@ -4,8 +4,9 @@
 const { chromium } = require('./helpers/cr-welcome');
 const BASE = (process.env.BASE || 'http://127.0.0.1:18998/').replace(/\/?$/, '/');
 const LOGS = BASE + 'medbilling-logs/', PIN = '48203917';
-// c-tin column widths measured on 3573f2f, same on ea5e38d (same viewport, default text size)
-const W0 = { 360: 46, 390: 46, 1280: 60.03 };
+// c-tin column widths measured on 3573f2f, same on ea5e38d (same viewport, default text size). Phones re-measured on 7449b4f:
+// the b11 phone-fit block (max(66px, 4.2 × grid font), room for HH:MM and the ▶ / ■ buttons) made In wider on purpose
+const W0 = { 360: 67.2, 390: 67.2, 1280: 60.03 };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
   const browser = await chromium.launch();

@@ -137,11 +137,12 @@ async function setup(browser, o, label) {
         tap44: hit(U, cx, cy - 21.5) && hit(U, cx, cy + 21.5) && hit(U, cx - 21.5, cy) && hit(Rr, rx, cy - 21.5) && hit(Rr, rx, cy + 21.5) && hit(Rr, rx + 21.5, cy), miss: [[cx, cy - 21.5], [cx, cy + 21.5], [cx - 21.5, cy], [rx, cy - 21.5], [rx + 21.5, cy]].map(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id || e.className || e.tagName) : null; }), docFits: document.documentElement.scrollHeight <= innerHeight + 1 }; });
     const want = (w === 402 ? 244 : 281) - (g.tabsBottom ? 52 : 0);
     const wantV1b = 249;   // suite parity v1b (M6 48px shared header + M15 labelled toolbar): grid starts at 249px + batch strip at 402 and 375; Undo / Redo still share the cell-nav row
-    const wantUse = g.tabsBottom ? wantV1b : want;   // suite parity: the 52px top tab row moved to the fixed bottom bar
+    const wantCompact = 194;   // compact chrome (bc66f03, Fee Desk 1.3.3): smaller header and toolbar, so the grid starts 55px higher at 402 and 375
+    const wantUse = g.tabsBottom ? wantCompact : want;   // suite parity: the 52px top tab row moved to the fixed bottom bar
     ok(g.inView && g.docFits, `${L}: Undo ${JSON.stringify(g.u)} / Redo ${JSON.stringify(g.r)} on screen below the tabs, no scrolling needed`);
     ok(g.tap44, `${L}: each button answers taps across a 44 × 44 pt area` + (g.tap44 ? '' : ' ' + JSON.stringify(g.miss)));
     const strip = await p.evaluate(() => { const x = document.querySelector('#clmBar'); if (!x || x.hidden) return 0; const cs = getComputedStyle(x); return Math.round(x.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)); });
-    ok(g.gridTop - strip === wantUse && strip <= 30, `${L}: grid still starts at ${g.gridTop}px (v1b: ${wantUse}px + v9x one-line batch strip ${strip}px) — Undo / Redo take no grid space`);
+    ok(g.gridTop - strip === wantUse && strip <= 30, `${L}: grid still starts at ${g.gridTop}px (compact: ${wantUse}px + v9x one-line batch strip ${strip}px) — Undo / Redo take no grid space`);
     await p.locator(cell(1, 'name')).tap(); await p.waitForTimeout(150); await p.keyboard.press('End'); await p.keyboard.type(' X'); await p.keyboard.press('Enter'); await settle(p);
     await p.evaluate(() => document.activeElement && document.activeElement.blur()); await settle(p);
     const v1 = await val(p, 1, 'name'); await p.locator('#gUndo').tap(); await settle(p);

@@ -39,7 +39,11 @@ async function run(browser, engine, label, o) {
   // the v9n trap: something scrolls the page (keyboard / scrollIntoView) — v9o puts it back and keeps the grid top in view
   await p.evaluate(() => window.scrollTo(0, 400)); await p.waitForTimeout(400); s = await state(p);
   ok(s.sy === 0 && s.first === 1 && s.headShown, `${L}: a page scroll (what trapped v9n) snaps back: scrollY ${s.sy}, header shown, row ${s.first} first`);
-  // scroll the grid down so row 18 is at the top, then wheel back up to row 1
+  // scroll the grid down so row 18 is at the top, then wheel back up to row 1. The compact phone layout (bc66f03) shows ~21 rows at
+  // 402x874, so the starting 22 rows can't put row 18 at the top: scroll to the end once first, so the app adds its next 10 empty rows
+  if ((await p.evaluate(([W, n]) => { const w = document.querySelector(W), tr = w.querySelector(`tbody tr:nth-child(${n})`), th = w.querySelector('thead tr'); return tr.offsetTop - th.offsetHeight > w.scrollHeight - w.clientHeight; }, [W, 18]))) {
+    await p.evaluate(W => { const w = document.querySelector(W); w.scrollTop = w.scrollHeight; }, W); await p.waitForTimeout(500);
+  }
   await scrollRowTop(p, 18); await p.waitForTimeout(250); s = await state(p);
   ok(s.first >= 17 && s.first <= 19 && s.headShown && s.headTop <= 1, `${L}: scrolled to row ${s.first}: header row still pinned at the top of the grid (offset ${s.headTop}px)`);
   await p.screenshot({ path: path.join(OUT, `scroll-${engine}-${label}-row18.png`), caret: 'initial' });   // caret:'initial' — Playwright's caret-hiding style is (rightly) refused by the app's CSP
