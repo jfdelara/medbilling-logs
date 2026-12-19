@@ -1,6 +1,24 @@
-/* Medibrisa MedBilling Logs - shared time helpers and report builders (CSV, PDF via bundled jsPDF, Word via DocxLite). */
+/* Medibrisa MedBilling Logs - shared time helpers and report builders (CSV, PDF via bundled jsPDF, Word via DocxLite).
+   jsPDF, zip.js, DocxLite and XlsxLite are loaded on demand (not on first paint) so desktop cold load stays under 2 s. */
 (function (global) {
   'use strict';
+  const _lib = {};
+  function loadScript(src) {
+    if (_lib[src]) return _lib[src];
+    if (typeof document === 'undefined') return Promise.reject(new Error('Export library ' + src + ' is only available in the browser.'));
+    _lib[src] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => { delete _lib[src]; reject(new Error('Could not load ' + src)); };
+      (document.head || document.documentElement).appendChild(s);
+    });
+    return _lib[src];
+  }
+  async function needPdf() { if (!(global.jspdf && global.jspdf.jsPDF)) await loadScript('js/vendor/jspdf.umd.min.js'); }
+  async function needDocx() { if (!global.DocxLite) await loadScript('js/docx.js'); }
+  async function needXlsx() { await needDocx(); if (!global.XlsxLite) await loadScript('js/xlsx.js'); }
+  async function needZip() { if (!(global.zip && global.zip.ZipWriter)) await loadScript('js/vendor/zip.min.js'); }
   const pad = n => String(n).padStart(2, '0');
   // dayKey/hm use America/Edmonton once edm() is defined below; provisional device-local until then
   let dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -314,6 +332,7 @@
   const linkTxt = (e, byId) => (e.links || []).map(id => byId.get(id)).filter(Boolean).map(x => `${x.label} ${hm(startOf(x))}`).join('; ');
   // ---------- DOCX
   async function docx(encs, from, to, o) {
+    await needDocx();
     const list = select(encs, from, to), now = o.now || Date.now(), blocks = [];
     blocks.push({ t: 'h1', text: title(from, to) });
     blocks.push({ t: 'small', text: `Generated ${new Date(now).toLocaleString()} by Medibrisa MedBilling Logs. ${CONF}` });
@@ -347,6 +366,7 @@
   // ---------- PDF (landscape letter)
   const latin = s => String(s == null ? '' : s).replace(/[\u2013\u2014\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2026/g, '...').replace(/\u2265/g, '>=').replace(/\u2264/g, '<=').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '?');
   async function pdf(encs, from, to, o) {
+    await needPdf();
     const { jsPDF } = global.jspdf; const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
     const list = select(encs, from, to), now = o.now || Date.now();
     const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 36; let y = M;
@@ -425,7 +445,8 @@
     return new Blob([out.join('\n') + '\n'], { type: 'text/markdown;charset=utf-8' });
   }
   // ---------- Excel (v8 readable backup copy): Entries, Daily totals, About
-  function xlsx(encs, from, to, o) {
+  async function xlsx(encs, from, to, o) {
+    await needXlsx();
     o = o || {}; const list = select(encs, from, to), now = o.now || Date.now();
     const t = table(encs, from, to, now, encs, o), num = v => (typeof v === 'number' || (/^\d+$/.test(String(v)) && String(v).length < 10)) ? Number(v) : v;
     // S-B: codes and identifiers stay text (leading zeros: ICD-9 078.1 / 078.10, fee codes, modifiers, facility / centre / provider numbers, MRN/PHN, chart)
@@ -475,6 +496,7 @@
     return new Blob(['\ufeff' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   }
   async function auditPdf(recs, from, to, check, o) {
+    await needPdf();
     const show = !!(o && o.notes);
     const { jsPDF } = global.jspdf; const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
     const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 36; let y = M;
@@ -509,5 +531,5 @@
     return t;
   }
   const RET_RULE = 'Retention: 10 years from the last entry; minors: the longer of 10 years or 2 years after age 18 (CPSA); obstetric: 10 years after the infant reaches majority (CMPA). Nothing is removed without your confirmation.';
-  global.BLR = { hmTxt, hmCol, hmm, uTxt, perName, totLines, md, xlsx, table, notesOf, noteStamp, notesTxt, ptName, ptMrn, billingNoteOf, ptWho, samePt, samePtTxt, PERIOD_CFG, PERIODS, PBY, pHours, edm, tzStale, AB_PERM, periodAt, periodSplit, perTxt, perLegend, holidaysOf, holidayName, holidayKind, setHolidays, PREM, PREM_SRC, premCode, premDayCodes, premCounts, premUnits, premBucket, muSuggest, MU_CODES, isMu, muOf, muCodes, modUTxt, modFull, muMin, muFrom, p2, dxList, dxExtra, dxShort, dxTxt, codesTxt, normMods, modTxt, modsTxt, FCEN, FCEN_MORE, FCEN_ALL, fcenName, normFcen, facNoTxt, facNmTxt, facNoFull, fcenTxt, fcenFull, retainUntil, RET_RULE, addY, kindOf, KIND, CBT, ACT, diff, summ, auditCsv, auditPdf, hmin, tsTxt, pad, dayKey, hm, hmEdm, msOf, minsOf, units, startOf, endOf, encDay, SET, UNITS_NOTE, fmtDay, select, totals, byDay, title, fname, csv, docx, pdf, csvCell };
+  global.BLR = { hmTxt, hmCol, hmm, uTxt, perName, totLines, md, xlsx, table, notesOf, noteStamp, notesTxt, ptName, ptMrn, billingNoteOf, ptWho, samePt, samePtTxt, PERIOD_CFG, PERIODS, PBY, pHours, edm, tzStale, AB_PERM, periodAt, periodSplit, perTxt, perLegend, holidaysOf, holidayName, holidayKind, setHolidays, PREM, PREM_SRC, premCode, premDayCodes, premCounts, premUnits, premBucket, muSuggest, MU_CODES, isMu, muOf, muCodes, modUTxt, modFull, muMin, muFrom, p2, dxList, dxExtra, dxShort, dxTxt, codesTxt, normMods, modTxt, modsTxt, FCEN, FCEN_MORE, FCEN_ALL, fcenName, normFcen, facNoTxt, facNmTxt, facNoFull, fcenTxt, fcenFull, retainUntil, RET_RULE, addY, kindOf, KIND, CBT, ACT, diff, summ, auditCsv, auditPdf, hmin, tsTxt, pad, dayKey, hm, hmEdm, msOf, minsOf, units, startOf, endOf, encDay, SET, UNITS_NOTE, fmtDay, select, totals, byDay, title, fname, csv, docx, pdf, csvCell, needPdf, needDocx, needXlsx, needZip };
 })(window);

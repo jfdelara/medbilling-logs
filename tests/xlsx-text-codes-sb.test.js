@@ -24,14 +24,14 @@ print(json.dumps(out))`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(), errors = [];
   p.on('pageerror', e => errors.push(e.message));
-  await p.goto(URL0); await p.waitForFunction(() => window.BLR && window.XlsxLite);
+  await p.goto(URL0); await p.waitForFunction(() => window.BLR);
   const b64 = await p.evaluate(async () => {
     const s = new Date(2026, 9, 21, 9, 0).getTime(), mk = (id, x) => Object.assign({ id, kind: 'enc', name: 'Zero ' + id, mrn: '0012345', chart: '007', label: '', initials: '', billingNote: '', setting: 'H', facility: null, type: '', notes: [], segs: [{ s, e: s + 1800e3 }], status: 'done', photos: [], links: [], created: s, updated: s }, x);
     const encs = [
       mk('z1', { codes: [{ c: '03.03A', k: '03.03A', d: '', j: 'AB', f: '', dx: '078.10' }], mod1: '01', mod2: 'CMGP', facNo: '0042', fcen: '0703', refId: '012345' }),
       mk('z2', { codes: [{ c: '00100', k: '00100', d: '', j: 'BC', f: '', dx: '078.1' }], mod1: '', mod2: '' }),
       mk('z3', { codes: [{ c: '03.04A', k: '03.04A', d: '', j: 'AB', f: '', dx: '0781' }] })];
-    const blob = BLR.xlsx(encs, '2026-10-01', '2026-10-31', { now: s + 7200e3, notes: false });
+    const blob = await BLR.xlsx(encs, '2026-10-01', '2026-10-31', { now: s + 7200e3, notes: false });
     const u = new Uint8Array(await blob.arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(bin);
   });
   const f = path.join(os.tmpdir(), 'sb-xlsx-' + process.pid + '.xlsx'); fs.writeFileSync(f, Buffer.from(b64, 'base64'));

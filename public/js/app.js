@@ -3501,8 +3501,14 @@
     if (repMode === 'audit' && (fmt === 'docx' || fmt === 'xlsx')) fmt = 'pdf';
     $('#pFrom').value = from; $('#pTo').value = to; $('#pReady').hidden = true; repFile = null; $('#pErr').textContent = ''; $('#pNotes').checked = false; $('#pNotesL').lastChild.textContent = repMode === 'audit' ? ' (off: note text is left out of the log export)' : ' (off by default for privacy)'; setFmt(fmt);
     $('#repDlg').showModal();
+    R.needZip().catch(() => {});
   }
-  function setFmt(f) { fmt = f; $$('#repForm .fmt button').forEach(b => { const on = b.dataset.fmt === f; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); $('#pPhotos').disabled = f === 'csv' || f === 'xlsx'; repInfo(); $('#pReady').hidden = true; repFile = null; }
+  function setFmt(f) {
+    fmt = f; $$('#repForm .fmt button').forEach(b => { const on = b.dataset.fmt === f; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); $('#pPhotos').disabled = f === 'csv' || f === 'xlsx'; repInfo(); $('#pReady').hidden = true; repFile = null;
+    if (f === 'pdf') R.needPdf().catch(() => {});
+    else if (f === 'docx') R.needDocx().catch(() => {});
+    else if (f === 'xlsx') R.needXlsx().catch(() => {});
+  }
   async function repInfo() {
     if (!S) return; const f = $('#pFrom').value || '0', t = $('#pTo').value || '9';
     if (repMode === 'audit') { const n = (await V.loadAudit()).filter(r => { const k = R.dayKey(r.ts); return k >= f && k <= t; }).length; $('#pInfo').textContent = `${n} audit record${n === 1 ? '' : 's'} in this period. The export includes the integrity check result and each record's hashes.`; return; }
@@ -3580,7 +3586,7 @@
         name = (from === to ? `audit-log-${from}` : `audit-log-${from}_to_${to}`) + '.' + (f === 'csv' ? 'csv' : 'pdf');
       } else {
         const list = R.select(S.encs, from, to), o = { photos, notes, loadPhoto: id => V.loadPhoto(id), credits: credits(list), now: Date.now() };
-        blob = f === 'csv' ? R.csv(S.encs, from, to, o.now, S.encs, o) : f === 'docx' ? await R.docx(S.encs, from, to, o) : f === 'xlsx' ? R.xlsx(S.encs, from, to, o) : await R.pdf(S.encs, from, to, o);
+        blob = f === 'csv' ? R.csv(S.encs, from, to, o.now, S.encs, o) : f === 'docx' ? await R.docx(S.encs, from, to, o) : f === 'xlsx' ? await R.xlsx(S.encs, from, to, o) : await R.pdf(S.encs, from, to, o);
         name = R.fname(from, to, EXT[f] || 'pdf');
       }
       return { name, blob };
@@ -3660,7 +3666,7 @@
     const favN = snap => { try { const a = JSON.parse((snap || {})['mb.favs'] || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
     const ROWS = [['encounters', 'Entries (encounters, calls, arrivals)'], ['photos', 'Photos'], ['audit', 'Audit log records (archive in the file, not restored)'], ['favourites', 'Favourite codes'], ['settings', 'Settings'], ['keys', 'Fee Desk items (favourites, province, specialty)']];
     const needUnlock = () => { if (!S) throw new Error('Unlock Medibrisa MedBilling Logs first, then try again.'); };
-    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261214-url-switch-timed-codes-banner-ads-clinical-resources', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
+    MV.init({ appId: 'medbilling-logs', appVersion: 'bl-v13-20261219-lazy-export-libs-url-switch', settingsMount: '#spSettings', bannerMount: '#main', toast, beforePick: pickStart, accept: '.json,.mblbackup,application/json,application/octet-stream',
       exportData: async () => {
         needUnlock(); let b = null;
         const v = await ask({ title: 'Export my data', text: MV.T.passExport + ' Keep the file somewhere safe. The audit log goes in the file as an archive; it is not restored on import.', ok: 'Export', fields: [{ id: 'p', label: 'Passcode' }],
@@ -3816,6 +3822,7 @@
     return { encP, seqP, encs: S.encs, st, at: Date.now(), credits: credits(S.encs), pw: st.abPwMode === 'custom' ? (st.abPw || '') : sessPass };
   }
   async function zipFiles(docs, pw, name) {
+    await R.needZip();
     const Z = window.zip; if (!Z || !Z.ZipWriter) throw abErr('zip', 'The encryption library did not load. Reload the app.');
     Z.configure({ useWebWorkers: false });
     const w = new Z.ZipWriter(new Z.BlobWriter('application/zip'), { password: pw, encryptionStrength: 3, zipCrypto: false, level: typeof CompressionStream === 'function' ? 6 : 0 });
@@ -3828,7 +3835,7 @@
     const list = snap.encs, now = snap.at, days = list.map(e => R.encDay(e)).sort(), td = R.dayKey(now);
     const from = days[0] || td, to = days.length && days[days.length - 1] > td ? days[days.length - 1] : td, o = { photos: false, notes: !!st.abNotes, credits: snap.credits, now };
     const docs = [];
-    for (const f of fm) docs.push({ name: `billing-log-${stamp}.${f}`, blob: f === 'pdf' ? await R.pdf(list, from, to, o) : f === 'docx' ? await R.docx(list, from, to, o) : f === 'md' ? R.md(list, from, to, o) : R.xlsx(list, from, to, o) });
+    for (const f of fm) docs.push({ name: `billing-log-${stamp}.${f}`, blob: f === 'pdf' ? await R.pdf(list, from, to, o) : f === 'docx' ? await R.docx(list, from, to, o) : f === 'md' ? R.md(list, from, to, o) : await R.xlsx(list, from, to, o) });
     {   // v9d: readable copies are always inside the AES-256 .zip (the unencrypted option was removed)
       if (!snap.pw) throw abErr('password', st.abPwMode === 'custom' ? 'Set a backup password in Settings → Backups (needed for the protected copies).' : 'The protected copies need your app passcode: lock the app and unlock it once with the passcode (not Face ID, passkey or PIN).');
       files.push(await zipFiles(docs, snap.pw, `${prefix}${stamp}-readable.zip`));

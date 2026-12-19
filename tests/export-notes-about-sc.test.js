@@ -18,12 +18,12 @@ print(json.dumps(out))`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(), errors = [];
   p.on('pageerror', e => errors.push(e.message));
-  await p.goto(URL0); await p.waitForFunction(() => window.BLR && window.XlsxLite);
+  await p.goto(URL0); await p.waitForFunction(() => window.BLR);
   const res = await p.evaluate(async () => {
     const s = new Date(2026, 9, 21, 9, 0).getTime();
     const encs = [{ id: 'n1', kind: 'enc', name: 'Note Row', mrn: '', chart: '', label: '', initials: '', billingNote: 'bill this as 03.03A', setting: 'H', facility: null, type: '', codes: [{ c: '03.03A', k: '03.03A', d: '', j: 'AB', f: '$25.09 base' }], notes: [{ id: 'a', t: s, x: 'clinical note text' }], segs: [{ s, e: s + 1800e3 }], status: 'done', photos: [], links: [], created: s, updated: s }];
     const b64 = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(bin); };
-    return { off: await b64(BLR.xlsx(encs, '2026-10-01', '2026-10-31', { now: s + 7200e3, notes: false })), on: await b64(BLR.xlsx(encs, '2026-10-01', '2026-10-31', { now: s + 7200e3, notes: true })),
+    return { off: await b64(await BLR.xlsx(encs, '2026-10-01', '2026-10-31', { now: s + 7200e3, notes: false })), on: await b64(await BLR.xlsx(encs, '2026-10-01', '2026-10-31', { now: s + 7200e3, notes: true })),
       md: await BLR.md(encs, '2026-10-01', '2026-10-31', { now: s + 7200e3, notes: false }).text() };
   });
   for (const k of ['off', 'on']) {
