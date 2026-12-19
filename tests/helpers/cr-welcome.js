@@ -9,6 +9,35 @@ const SKIP = `(() => {
   const start = () => new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true });
   if (document.documentElement) start(); else document.addEventListener('DOMContentLoaded', start);
 })();`;
+function shimWaitForFunction(p) {
+  if (p.__blWff) return p;
+  p.__blWff = true;
+  const orig = p.waitForFunction.bind(p);
+  p.waitForFunction = async (fn, arg, options = {}) => {
+    const src = typeof fn === 'function' ? fn.toString() : String(fn);
+    const timeout = options.timeout || 30000;
+    const locWait = sel => p.locator(sel).waitFor({ state: 'attached', timeout });
+    if (/classList\.contains\(['"]locked['"]\)/.test(src)) {
+      const unlocked = /!document\.body\.classList\.contains\(['"]locked['"]\)/.test(src);
+      await locWait(unlocked ? 'body:not(.locked)' : 'body.locked');
+      return true;
+    }
+    if (/#ewDlg/.test(src) && /\.open/.test(src)) {
+      await locWait(src.includes('!') ? '#ewDlg:not([open])' : '#ewDlg[open]');
+      return true;
+    }
+    if (/window\.BLR/.test(src)) {
+      await p.waitForLoadState('load');
+      await locWait('#setupForm');
+      return true;
+    }
+    if (/#ewTotal/.test(src) && /\$/.test(src)) {
+      await p.locator('#ewTotal').filter({ hasText: '$' }).waitFor({ timeout });
+      return true;
+    }
+    return orig(fn, arg, options);
+  };
+}
 const patched = new WeakSet();
 function patch(bt) {
   if (patched.has(bt)) return bt; patched.add(bt);
@@ -16,8 +45,12 @@ function patch(bt) {
   bt.launch = async (...a) => {
     const b = await launch(...a), nc = b.newContext.bind(b);
     b.newContext = async (o = {}) => {
-      const { keepCrWelcome, ...rest } = o; const c = await nc(rest);
+      // bypassCSP: Chromium waitForFunction uses eval; the app CSP is script-src 'self' (no unsafe-eval).
+      // WebKit still rejects waitForFunction, so newPage is wrapped to map common predicates onto locators.
+      const { keepCrWelcome, ...rest } = o; const c = await nc(Object.assign({ bypassCSP: true }, rest));
       if (!keepCrWelcome) await c.addInitScript(SKIP);
+      const np = c.newPage.bind(c);
+      c.newPage = async (...a) => { const p = await np(...a); shimWaitForFunction(p); return p; };
       return c;
     };
     b.newPage = async (o) => { const c = await b.newContext(o); const p = await c.newPage(); p.on('close', () => c.close().catch(() => {})); return p; };
