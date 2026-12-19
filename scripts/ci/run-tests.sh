@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests used by .github/workflows/feedesk-data-rebuild.yml after a data rebuild.
-#   unit    : python unit tests of the rebuild scripts + the 6 pure-node tests (no browser)
+#   unit    : python unit tests of the rebuild scripts + the pure-node tests (no browser)
 #   browser : data-driven Playwright smoke (grid-v9f, entry-window-v9t) against public/ on a private port
 #   all     : both
 # The Playwright tests load playwright from /workspace/pwtest (hard-coded in tests/helpers/cr-welcome.js), so for "browser"
@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 mode="${1:-all}"; fails=0
 unit() {
   python3 -m unittest discover -s tests -p 'test_*.py' || fails=$((fails+1))
-  for t in alberta-time-2026 claims-cutoff holidays-ama-2027 ew-photo-b11 scan-parse-b11 sex-b11 shared-rowfmt-vendor web-preview owner-code native-sub native-ads compact-zoom clinical-resources lazy-export-libs; do
+  for t in alberta-time-2026 claims-cutoff holidays-ama-2027 ew-photo-b11 scan-parse-b11 sex-b11 shared-rowfmt-vendor web-preview owner-code native-sub native-ads compact-zoom clinical-resources lazy-export-libs amazon-links; do
     echo "== node tests/$t.test.js"; node "tests/$t.test.js" | tee /tmp/node-$t.log | tail -1
     if [ "${PIPESTATUS[0]}" != 0 ] || grep -q '^FAIL' /tmp/node-$t.log; then fails=$((fails+1)); echo "FAILED: $t"; fi
   done

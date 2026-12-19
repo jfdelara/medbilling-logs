@@ -206,6 +206,7 @@ body.locked .lock{display:flex;min-height:100vh;min-height:100dvh;align-items:ce
 .ok{color:var(--teal-d);font-weight:600}
 .drow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #f1f5f9;padding:4px 0;font-size:.8rem}
 .res ul{margin:0;padding-left:18px}.res li{margin:0;padding:4px 0;font-size:.88rem;line-height:1.35}
+.amzsec .amzd,.amzsec .amzdisc{margin:6px 0;font-size:.76rem;line-height:1.3}
 .resd{display:block;font-size:.76rem;color:var(--muted);line-height:1.3;margin:-2px 0 3px}
 /* Clinical Resources list (Medibrisa rule 7) */
 .crh{font-size:1rem;margin:12px 0 6px;color:var(--ink)}
