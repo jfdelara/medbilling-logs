@@ -34,6 +34,8 @@ arrival/departure (time on site), call-backs, fee codes, photos and reports. Liv
 - **Modifier ↗ Fee Desk (v9p):** Modifier code 1 / 2 cells open Fee Desk on its Modifiers tab in pick mode; the picked modifiers come back into the cell you started from (appended, no duplicates).
 - **Easy unlock (v9e):** optional Face ID / Touch ID / fingerprint (iOS/Android app, Keychain/Keystore via `@capgo/capacitor-native-biometric`), quick 4–6 digit PIN (app only, PBKDF2 600k + Keychain pepper, erased after 5 wrong tries) and passkey unlock on the web (WebAuthn PRF; hidden where unsupported). Each wraps the vault key; the passcode stays the fallback; changing the passcode turns easy unlock off; exports always need a typed password.
 
+- **Shop on Amazon (rule 11, 18 Dec 2026):** one quiet list at the end of the Resources tab: billing and coding guides as amazon.ca search links with Medibrisa's Associates tag (`medibrisa-20`), opened in the browser / Amazon app, with the Associates disclosure beside them. Nothing from the app is in a link; never on Today, History, Claims, the entry window or Settings; not an ad (subscribers see it too). Written by `scripts/build-amazon-links.js`; checked by `tests/amazon-links.test.js`.
+
 ## User manual
 Built into the app (v4): a full-screen page reachable from the lock screen, Settings → Help and the footer. It is part of `index.html`, so it works offline and holds no patient data.
 
