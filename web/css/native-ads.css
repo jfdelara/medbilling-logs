@@ -1,0 +1,47 @@
+/* Bottom banner ad, App Store / Google Play builds only (js/native-ads.js). Medibrisa rules 6 and 8:
+   the AdMob banner is a native view painted ON TOP of the app, so nothing may sit under it. js/native-ads.js sets
+   --ad-h to the banner's measured height (a 50-90 px default until the first measurement) and the class has-ad;
+   --adlift = banner + home-indicator / navigation-bar inset. Every fixed bottom bar is lifted by --adlift and every
+   scrolling screen gets it as bottom padding. No ad (web, subscriber, owner code, ad failed to load): --adlift is 0.
+   While the iPhone keyboard is up it covers the banner (class ad-kb): bottom sheets sit on the keyboard as before. */
+html{--ad-h:0px;--adlift:0px}
+html.native{--ad-b:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+html.native.has-ad{--adlift:calc(var(--ad-h) + var(--ad-b))}
+html.native.has-ad.ad-kb{--adlift:0px}
+#adLiftProbe{position:fixed;left:0;bottom:0;width:0;height:var(--adlift);visibility:hidden;pointer-events:none}
+
+/* scrolling screens (History, Claims, Settings, Resources...). The Today grid is sized by app.js (ADL()). */
+html.native.has-ad body{padding-bottom:calc(var(--bar) + var(--adlift))!important}
+html.native.has-ad body.footin:not(.gtall),html.native.has-ad body.nedopen.sp{padding-bottom:0!important}
+html.native.has-ad{scroll-padding-bottom:calc(var(--tbh,44px) + var(--adlift))}
+
+/* fixed bottom bars and pop-ups */
+html.native.has-ad .tabs.sptabs{bottom:var(--adlift)!important;padding-bottom:2px!important}
+html.native.has-ad .snack{bottom:calc(var(--bar) + 10px + var(--adlift))!important}
+html.native.has-ad .toast:not(.sptoast){bottom:calc(var(--bar) + 10px + var(--adlift))}
+html.native.has-ad .crdrawer{bottom:var(--adlift);padding-bottom:0}
+html.native.has-ad .cro-overlay{padding-bottom:calc(12px + var(--adlift))}
+html.native.has-ad .ned.sheet .nedbox,html.native.has-ad .nedbox{padding-bottom:10px}
+html.native.has-ad dialog.fpk.sheet .fpkbox{padding-bottom:10px}
+
+/* lock screen */
+html.native.has-ad body.locked .lock{padding-bottom:calc(14px + var(--adlift));min-height:calc(100dvh - var(--adlift))}
+
+/* dialogs: centred in the space above the banner; full-screen ones stop at the banner */
+html.native.has-ad dialog[open]:not(.fpk){bottom:var(--adlift);max-height:calc(100vh - var(--adlift) - 16px);max-height:calc(100dvh - var(--adlift) - 16px)}
+html.native.has-ad dialog.sheet[open]{padding-bottom:0}
+html.native.has-ad dialog.mandlg[open],html.native.has-ad dialog.procdlg[open]{height:calc(100dvh - var(--adlift));max-height:calc(100dvh - var(--adlift));margin:0}
+html.native.has-ad dialog.ewdlg[open] .ewbox{max-height:calc(100dvh - var(--adlift) - 24px)}
+@media (max-width:767px){
+  html.native.has-ad dialog.ewdlg[open]{height:calc(100dvh - var(--adlift));max-height:calc(100dvh - var(--adlift));margin:0}
+  html.native.has-ad dialog.ewdlg[open] .ewbox{max-height:calc(100dvh - var(--adlift))}
+}
+
+/* the strip under the banner (iPhone home indicator) matches the tab bar instead of showing content through it */
+html.native-ios.has-ad:not(.ad-kb)::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--ad-b);background:var(--sp-bar,#fff);z-index:61;pointer-events:none}
+
+/* Settings > Ads */
+.adcard .adrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.adcard .adplan{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;flex:1 1 220px}
+.adcard .adplan span{font-weight:400;font-size:.85em}
+.adcard .adsmsg{color:#b91c1c}
